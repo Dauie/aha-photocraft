@@ -47,6 +47,9 @@ struct ServedFonts {
     arrived: Vec<(String, Vec<u8>)>,
 }
 
+#[path = "editor_tools.rs"]
+mod editor_tools;
+
 type Served = Arc<Mutex<ServedFonts>>;
 
 pub fn start() {
@@ -142,6 +145,13 @@ pub fn start() {
                 }),
             )
             .await;
+        if result.is_ok() {
+            wasm_bindgen_futures::spawn_local(async move {
+                if editor_tools::install(runner).await.is_err() {
+                    log::warn!("PhotoCraft could not register its canvas measurement tools");
+                }
+            });
+        }
         if let Some(el) = document.get_element_by_id("photocraft_loading") {
             match result {
                 Ok(()) => el.remove(),
@@ -456,6 +466,10 @@ impl WebShell {
 }
 
 impl eframe::App for WebShell {
+    fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
+        Some(self)
+    }
+
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         // A tap reaches eframe as Pointer Events and Touch Events: keep one press per tap, or the
         // twin press closes the menu the first one opened (#2095).

@@ -63,11 +63,15 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     && test -s /src/dist/web/index.html \
     && gzip -9 -k /src/dist/web/*.wasm /src/dist/web/*.js /src/dist/web/index.html
 
+# Static hosts consume the same site and notices without running an app server.
+FROM scratch AS static-site
+COPY --from=builder /src/dist/web/ /
+COPY LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md /
+COPY assets/fonts/OFL-*.txt assets/icons/LICENSE-*.txt assets/dict/LICENSE-*.txt /licenses/
+
 FROM nginx:${NGINX_VERSION} AS runtime
 COPY packaging/web/nginx.conf /etc/nginx/nginx.conf
-COPY --from=builder /src/dist/web/ /usr/share/nginx/html/
-COPY LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md /usr/share/nginx/html/
-COPY assets/fonts/OFL-*.txt assets/icons/LICENSE-*.txt assets/dict/LICENSE-*.txt /usr/share/nginx/html/licenses/
+COPY --from=static-site / /usr/share/nginx/html/
 # Bypass the stock entrypoint: this configuration needs no runtime rewriting.
 USER nginx
 EXPOSE 8080
