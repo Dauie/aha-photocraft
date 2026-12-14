@@ -8,9 +8,8 @@ use super::*;
 const MASK_FORMAT: PixelFormat = PixelFormat::new(ColorMode::Grayscale, SampleType::F32, false);
 
 fn new_filled_doc(w: u32, h: u32) -> Session {
-    let mut s = Session::new();
+    let mut s = crate::session();
     s.execute("file.new", json!({"width": w, "height": h, "depth": 8})).unwrap();
-    s.execute("edit.fill", json!({"color": "#336699"})).unwrap();
     s
 }
 
@@ -67,14 +66,14 @@ fn odd_selection_masks_never_panic() {
     let mut s = new_filled_doc(64, 64);
 
     // Empty mask
-    std::sync::Arc::make_mut(&mut s.active_mut().unwrap().doc).selection = Some(Surface::new(MASK_FORMAT));
+    std::sync::Arc::make_mut(s.active_mut().unwrap().doc_mut()).selection = Some(Surface::new(MASK_FORMAT));
     assert!(!s.is_enabled("edit.definePattern"));
     assert!(s.execute("edit.definePattern", json!({})).is_err());
 
     // One-pixel sharp selection
     let mut one_px = Surface::new(MASK_FORMAT);
     one_px.write_region(Rect::new(10, 10, 11, 11), &[1.0]);
-    std::sync::Arc::make_mut(&mut s.active_mut().unwrap().doc).selection = Some(one_px);
+    std::sync::Arc::make_mut(s.active_mut().unwrap().doc_mut()).selection = Some(one_px);
     assert!(s.is_enabled("edit.definePattern"));
     let one = s.execute("edit.definePattern", json!({"name": "OnePx"})).unwrap();
     assert_eq!(one["info"]["width"], json!(1));
@@ -83,7 +82,7 @@ fn odd_selection_masks_never_panic() {
     // Larger than the canvas
     let mut huge = Surface::new(MASK_FORMAT);
     huge.write_region(Rect::new(-10, -10, 80, 80), &vec![1.0; 90 * 90]);
-    std::sync::Arc::make_mut(&mut s.active_mut().unwrap().doc).selection = Some(huge);
+    std::sync::Arc::make_mut(s.active_mut().unwrap().doc_mut()).selection = Some(huge);
     assert!(s.is_enabled("edit.definePattern"));
     let full = s.execute("edit.definePattern", json!({"name": "Full"})).unwrap();
     assert_eq!(full["info"]["width"], json!(64));

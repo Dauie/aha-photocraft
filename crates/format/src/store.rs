@@ -65,7 +65,7 @@ fn decompress(data: &[u8], expected: usize, what: &str) -> Result<Vec<u8>> {
     decompress_bounded(data, expected, Some(expected), what)
 }
 
-fn hash_bytes(b: &[u8]) -> Hash {
+pub(crate) fn hash_bytes(b: &[u8]) -> Hash {
     craft_pcraft_bundle::hash_content(b)
 }
 
@@ -155,7 +155,62 @@ impl ByteSource for ZipSource<'_> {
 fn bundle_error(error: craft_pcraft_bundle::Error) -> FormatError {
     match error {
         craft_pcraft_bundle::Error::LimitExceeded { entry, limit } => FormatError::LimitExceeded(format!("`{entry}` exceeds {limit} bytes")),
+        craft_pcraft_bundle::Error::Zip(error) => crate::zip::map_read_error(error),
         other => FormatError::corrupt(other.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod bundle_error_tests {
+    use super::*;
+
+    #[test]
+    fn shared_save_io_errors_keep_the_native_io_type_and_message() {
+        let error = save_error(craft_pcraft_bundle::Error::Io("manifest publication failed".into()));
+        let FormatError::Io(error) = error else { panic!("I/O failure must remain typed") };
+        assert_eq!(error.kind(), std::io::ErrorKind::Other);
+        assert_eq!(error.to_string(), "manifest publication failed");
+    }
+
+    #[test]
+    fn direct_and_nested_zip_limits_remain_limits() {
+        let error = bundle_error(craft_pcraft_bundle::Error::LimitExceeded { entry: "manifest.json".into(), limit: 16 });
+        assert!(matches!(error, FormatError::LimitExceeded(message) if message == "`manifest.json` exceeds 16 bytes"));
+        for error in [
+            craft_zip::Error::TooManyEntries { declared: 3, limit: 2 },
+            craft_zip::Error::TooManyEndRecords(2),
+            craft_zip::Error::EntryTooLarge { name: "manifest.json".into(), limit: 16 },
+            craft_zip::Error::BudgetSpent { name: "manifest.json".into(), limit: 16 },
+        ] {
+            let message = format!("zip: {error}");
+            assert!(matches!(bundle_error(craft_pcraft_bundle::Error::Zip(error)), FormatError::LimitExceeded(found) if found == message));
+        }
+    }
+
+    #[test]
+    fn malformed_paths_archives_and_hashes_remain_corrupt() {
+        for error in [
+            craft_pcraft_bundle::Error::Io("invalid compressed frame".into()),
+            craft_pcraft_bundle::Error::InvalidPath("../manifest.json".into()),
+            craft_pcraft_bundle::Error::InvalidBundle("missing manifest".into()),
+            craft_pcraft_bundle::Error::HashMismatch("tiles/object.zst".into()),
+            craft_pcraft_bundle::Error::Zip(craft_zip::Error::NotZip("truncated".into())),
+            craft_pcraft_bundle::Error::Zip(craft_zip::Error::Entry { name: "manifest.json".into(), msg: "checksum".into() }),
+        ] {
+            let message = match &error {
+                craft_pcraft_bundle::Error::Zip(e) => format!("zip: {e}"),
+                _ => error.to_string(),
+            };
+            assert!(matches!(bundle_error(error), FormatError::Corrupt(found) if found == message));
+        }
+    }
+}
+
+/// Save failures are I/O errors; read-time decompression errors remain corrupt data.
+fn save_error(error: craft_pcraft_bundle::Error) -> FormatError {
+    match error {
+        craft_pcraft_bundle::Error::Io(message) => FormatError::Io(std::io::Error::other(message)),
+        other => bundle_error(other),
     }
 }
 
@@ -249,11 +304,15 @@ pub(crate) fn read_full_composite_entry(src: &dyn ByteSource, opts: &LoadOptions
 
 pub(crate) fn read_manifest(src: &dyn ByteSource, opts: &LoadOptions) -> Result<Manifest> {
     let raw = src.get(MANIFEST, opts.max_manifest_bytes)?;
+    read_manifest_bytes(&raw, opts)
+}
+
+pub(crate) fn read_manifest_bytes(raw: &[u8], opts: &LoadOptions) -> Result<Manifest> {
     // serde_json stops at 128 levels (about 40 nested groups); `read_manifest_with` checks the
     // nesting and the items in one pass, then parses without that limit.
     let limits = manifest_limits(opts.max_manifest_bytes);
     let mut layers = Vec::new();
-    let mut m: Manifest = craft_pcraft_format::read_manifest_with(&raw, &limits, crate::migrate::STEPS, FORMAT_VERSION, |mut document| {
+    let mut m: Manifest = craft_pcraft_format::read_manifest_with(raw, &limits, crate::migrate::STEPS, FORMAT_VERSION, |mut document| {
         layers = take_array(&mut document, "/layers");
         Ok::<_, FormatError>(serde_json::from_value(document)?)
     })?;
@@ -386,6 +445,10 @@ pub(crate) fn load(src: &dyn ByteSource, opts: &LoadOptions) -> Result<Document>
 /// content.
 pub(crate) fn load_measured(src: &dyn ByteSource, opts: &LoadOptions) -> Result<(Document, u64)> {
     let m = read_manifest(src, opts)?;
+    load_manifest(src, opts, &m)
+}
+
+pub(crate) fn load_manifest(src: &dyn ByteSource, opts: &LoadOptions, m: &Manifest) -> Result<(Document, u64)> {
     admit_canvas(m.document.size, opts)?;
     let mut fetch = LoadFetch { src, opts: *opts, total: 0, blobs: HashMap::new() };
     let mut loader = Loader {
@@ -689,7 +752,6 @@ fn path_signature(path: &Path) -> Result<Option<FileSignature>> {
     }
 }
 
-#[cfg(test)]
 fn unsafe_bundle_entry(path: &Path) -> FormatError {
     FormatError::Io(std::io::Error::new(
         std::io::ErrorKind::InvalidData,
@@ -699,7 +761,6 @@ fn unsafe_bundle_entry(path: &Path) -> FormatError {
 
 /// The generic atomic writer intentionally follows a destination symlink. Directory bundles
 /// must reject one instead: all of their managed entries stay below the bundle root.
-#[cfg(all(test, windows))]
 fn plain_file_or_missing(path: &Path) -> Result<()> {
     match std::fs::symlink_metadata(path) {
         Ok(metadata) if metadata.is_file() => Ok(()),
@@ -1073,7 +1134,10 @@ impl PcraftWriter {
         convert::check_nesting(&doc.layers)?;
         let mut c = Collect { hash_cache: Some(&mut self.hash_cache), blob_hash_cache: Some(&mut self.blob_hash_cache), ..Default::default() };
         let document = convert::doc_m(doc, &mut c)?;
-        let mut model = Manifest::new(format!("photocraft-format {}", env!("CARGO_PKG_VERSION")), document);
+        // Reuse the existing shared build-version override; stable without it is byte-identical.
+        // This is writer provenance only, never a format-version bump or a migration trigger.
+        let writer_version = option_env!("PHOTOCRAFT_OVERRIDE_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
+        let mut model = Manifest::new(format!("photocraft-format {writer_version}"), document);
         model.thumbnail = opts.thumbnail.as_ref().map(|_| THUMB.to_owned());
         model.composite = opts.composite.as_ref().map(|_| COMPOSITE.to_owned());
         let full_composite = opts.full_composite.is_some();
@@ -1177,8 +1241,23 @@ impl PcraftWriter {
     /// atomically and removes unreferenced objects. The whole save holds the bundle's
     /// `save.lock`, so saves of one bundle from other writers or processes wait their turn.
     pub fn save_dir(&mut self, doc: &Document, dir: &Path, opts: &SaveOptions) -> Result<SaveStats> {
+        self.save_recovery_dir(doc, dir, opts, None)
+    }
+
+    pub(crate) fn save_recovery_dir(
+        &mut self,
+        doc: &Document,
+        dir: &Path,
+        opts: &SaveOptions,
+        recovery: Option<&crate::autosave::RecoveryInfo>,
+    ) -> Result<SaveStats> {
         let generation = photocraft_raster::spill::read_error_generation();
         let mut prepared = self.prepare(doc, opts)?;
+        if let Some(recovery) = recovery {
+            prepared.model.document.committed_recovery = Some(serde_json::to_value(recovery)?);
+            prepared.manifest = manifest_json(&prepared.model, prepared.full_composite)?;
+            prepared.stats.manifest_bytes = prepared.manifest.len();
+        }
         let previews = previews(opts)?;
         prepared.match_previews(&previews)?;
         let mut writer = craft_pcraft_bundle::ZipBundleWriter::default();
@@ -1200,7 +1279,10 @@ impl PcraftWriter {
             }
         }
         scratch_ok(doc, generation)?;
-        let directory_stats = self.directory.save_directory(dir, writer).map_err(bundle_error)?;
+        // craft-pcraft-bundle refuses a symlinked manifest only when it publishes it, after the
+        // objects are written. Refusing it first leaves the folder as it was.
+        plain_file_or_missing(&dir.join(MANIFEST))?;
+        let directory_stats = self.directory.save_directory(dir, writer).map_err(save_error)?;
         let mut stats = prepared.stats;
         stats.objects_removed = directory_stats.removed;
         for path in &directory_stats.written_objects {
