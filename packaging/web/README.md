@@ -6,6 +6,7 @@ static site in `photocraft-web-<version>/`:
 | File | What it is |
 |---|---|
 | `index.html` | The page. It loads everything through relative URLs. |
+| `manifest.webmanifest`, `icons/` | Browser install metadata, stable PhotoCraft icons, and their license. Launch and scope are relative to the package root. |
 | `photocraft-web-boot-<hash>.js`, `photocraft-web-boot-<hash>_bg.wasm` | A small module (about 120 KB) that starts the app from its parts, with its wasm-bindgen glue |
 | `app/photocraft-web-<hash>.part-aa`, `-ab`, … | The app's WebAssembly, gzipped and cut into parts of at most 20 MiB (see [Sizes](#sizes)) |
 | `app/parts.txt` | The parts, in order |
@@ -16,6 +17,15 @@ static site in `photocraft-web-<version>/`:
 | `fonts/` (optional) | Fonts loaded on demand, listed in `fonts/manifest.txt` (see [Fonts](#fonts)) |
 
 There is no server-side code. Upload the folder's contents anywhere that serves static files.
+
+To check a built ZIP before serving it, run the existing Python archive verifier from the repo root:
+
+```sh
+python3 packaging/nightly-archive-tests.py --verify-web-zip <path-to-built-zip>
+```
+
+This checks the packaged boot link, manifest, and icons after the build. It does not require Python
+for packaging itself or test installation in a browser.
 
 ## Docker
 

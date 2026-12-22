@@ -1,0 +1,19 @@
+{
+  "name": "PhotoCraft",
+  "short_name": "PhotoCraft",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "./icons/256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

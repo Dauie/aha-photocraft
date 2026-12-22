@@ -70,6 +70,13 @@ WORK="$CARGO_TARGET_DIR/web-package"
 rm -rf "$WORK"
 mkdir -p "$WORK/$NAME/app"
 cp -R "$BOOT/." "$WORK/$NAME/"
+cp "$HERE/manifest.webmanifest" "$WORK/$NAME/"
+mkdir -p "$WORK/$NAME/icons"
+for n in 256 512; do
+  cp "$ROOT/assets/app-icon/hicolor/${n}x${n}/apps/ai.storyteller.photocraft.png" \
+    "$WORK/$NAME/icons/$n.png"
+done
+cp "$ROOT/assets/app-icon/LICENSE.txt" "$WORK/$NAME/icons/LICENSE.txt"
 # The boot module imports the app's glue by this name (it can't know Trunk's content hash).
 cp "$GLUE" "$WORK/$NAME/app/photocraft-web.js"
 # The glue imports wasm-bindgen's snippets (inline JS from crates such as eframe) relative to

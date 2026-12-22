@@ -2,8 +2,11 @@
 """Synthetic app-owned archive/output tests; no native build or executable launch."""
 import gzip
 import importlib.util
+import json
 import os
+import re
 import runpy
+import shutil
 import sys
 from unittest import mock
 from pathlib import Path
@@ -12,6 +15,8 @@ import tarfile
 import tempfile
 import unittest
 import zipfile
+from html.parser import HTMLParser
+from urllib.parse import urljoin
 
 HERE = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("photo_nightly_archive", HERE / "nightly-archive.py")
@@ -226,6 +231,140 @@ class ExclusiveOutput(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
 
+EDITOR_ORIGIN = "https://photocraft.example.test/"
+MANIFEST_HREF = "./manifest.webmanifest"
+ICON_NOTICE = Path("assets/app-icon/LICENSE.txt")
+INSTALL_ICONS = {
+    size: Path(f"assets/app-icon/hicolor/{size}x{size}/apps/ai.storyteller.photocraft.png")
+    for size in (256, 512)
+}
+
+
+class BootManifest(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_head = False
+        self.inert_depth = 0
+        self.base_href = False
+        self.links = []
+
+    def handle_starttag(self, tag, attributes):
+        if tag == "head":
+            self.in_head = True
+        if not self.in_head:
+            return
+        if tag in ("template", "noscript"):
+            self.inert_depth += 1
+        if self.inert_depth:
+            return
+        attrs = dict(reversed(attributes))
+        if tag == "base" and "href" in attrs:
+            self.base_href = True
+        if tag == "link" and "manifest" in (attrs.get("rel") or "").lower().split():
+            self.links.append(attrs.get("href"))
+
+    def handle_endtag(self, tag):
+        if tag == "head":
+            self.in_head = False
+        elif self.in_head and tag in ("template", "noscript") and self.inert_depth:
+            self.inert_depth -= 1
+
+
+def require_install_contract(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def verify_web_install_zip(path):
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        roots = [name for name in names if re.fullmatch(r"photocraft-web-[^/]+/index\.html", name)]
+        require_install_contract(len(roots) == 1, "archive must have one PhotoCraft boot entry")
+        entry = roots[0]
+        prefix = entry.removesuffix("index.html")
+
+        def read_member(name):
+            require_install_contract(names.count(name) == 1, f"archive must contain exactly one {name}")
+            member = archive.getinfo(name)
+            require_install_contract(member.file_size <= 2 * 1024 * 1024, f"install member too large: {name}")
+            return archive.read(member)
+
+        parser = BootManifest()
+        parser.feed(read_member(entry).decode("utf-8"))
+        parser.close()
+        require_install_contract(not parser.base_href, "shipping boot must not override its base URL")
+        require_install_contract(len(parser.links) == 1, "shipping boot must link exactly one active manifest")
+        require_install_contract(parser.links[0] == MANIFEST_HREF, "manifest must use the package-relative link")
+
+        manifest = json.loads(read_member(prefix + MANIFEST_HREF.removeprefix("./")))
+        require_install_contract(isinstance(manifest, dict), "manifest must be an object")
+        require_install_contract(manifest.get("name") == manifest.get("short_name") == "PhotoCraft",
+                                 "manifest must retain the PhotoCraft name")
+        require_install_contract(manifest.get("display") == "standalone" and "id" not in manifest,
+                                 "manifest must use standalone display and the default launch identity")
+        icons = manifest.get("icons")
+        require_install_contract(isinstance(icons, list) and all(isinstance(icon, dict) for icon in icons),
+                                 "manifest must list its install icons")
+        for site in (EDITOR_ORIGIN, EDITOR_ORIGIN + "nested/photocraft/"):
+            manifest_url = urljoin(site, parser.links[0])
+            for field in ("start_url", "scope"):
+                value = manifest.get(field)
+                require_install_contract(isinstance(value, str) and bool(value) and urljoin(manifest_url, value) == site,
+                                         f"manifest {field} must resolve to the package entry")
+            for size, source in INSTALL_ICONS.items():
+                matches = [icon for icon in icons if icon.get("sizes") == f"{size}x{size}"]
+                require_install_contract(len(matches) == 1, f"manifest must list exactly one {size}px icon")
+                icon = matches[0]
+                require_install_contract(icon.get("type") == "image/png" and icon.get("purpose", "any") == "any"
+                                         and isinstance(icon.get("src"), str) and bool(icon["src"]),
+                                         f"manifest has invalid {size}px icon metadata")
+                icon_url = urljoin(manifest_url, icon["src"])
+                require_install_contract(icon_url.startswith(site), f"{size}px icon escaped its package")
+                payload = read_member(prefix + icon_url.removeprefix(site))
+                require_install_contract(payload == (HERE.parent / source).read_bytes(),
+                                         f"archived {size}px icon differs from the stable icon")
+        require_install_contract(read_member(prefix + "icons/LICENSE.txt") == (HERE.parent / ICON_NOTICE).read_bytes(),
+                                 "archived icon license differs from the source notice")
+
+
+class WebInstallArchive(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.archive_path = Path(scratch.name) / "photocraft-web-9.9.9.zip"
+
+    def write_archive(self, markup):
+        prefix = "photocraft-web-9.9.9/"
+        manifest = {
+            "name": "PhotoCraft", "short_name": "PhotoCraft", "start_url": "./", "scope": "./",
+            "display": "standalone",
+            "icons": [{"src": f"./icons/{size}.png", "sizes": f"{size}x{size}", "type": "image/png"}
+                      for size in INSTALL_ICONS],
+        }
+        with zipfile.ZipFile(self.archive_path, "w") as archive:
+            archive.writestr(prefix + "index.html", f"<!doctype html><html><head>{markup}</head><body></body></html>")
+            archive.writestr(prefix + "manifest.webmanifest", json.dumps(manifest))
+            for size, source in INSTALL_ICONS.items():
+                archive.writestr(prefix + f"icons/{size}.png", (HERE.parent / source).read_bytes())
+            archive.writestr(prefix + "icons/LICENSE.txt", (HERE.parent / ICON_NOTICE).read_bytes())
+
+    def test_missing_commented_and_duplicate_manifest_links_are_refused(self):
+        link = '<link rel="manifest" href="./manifest.webmanifest">'
+        for case, markup in (("missing", ""), ("commented", f"<!-- {link} -->"),
+                             ("duplicate", link + link), ("inert-template", f"<template>{link}</template>")):
+            with self.subTest(case=case):
+                self.write_archive(markup)
+                with self.assertRaisesRegex(ValueError, "shipping boot must link exactly one active manifest"):
+                    verify_web_install_zip(self.archive_path)
+
+    def test_reordered_and_multiline_manifest_links_are_accepted(self):
+        for case, markup in (("reordered", '<link href="./manifest.webmanifest" rel="manifest">'),
+                             ("multiline", '<link\n rel="manifest"\n href="./manifest.webmanifest"\n>')):
+            with self.subTest(case=case):
+                self.write_archive(markup)
+                verify_web_install_zip(self.archive_path)
+
+
 class WebPackage(unittest.TestCase):
     """packaging/web/package.sh --skip-build on a synthetic Trunk output (issue #17118)."""
 
@@ -252,7 +391,7 @@ class WebPackage(unittest.TestCase):
             f'import * as import1 from "./{self.SNIPPET}"\n', encoding="utf-8")
         (app / self.SNIPPET).parent.mkdir(parents=True)
         (app / self.SNIPPET).write_text("export function egui_text_agent_activate() {}\n", encoding="utf-8")
-        (boot / "index.html").write_text('<script type="module" src="./boot.js"></script>', encoding="utf-8")
+        self.stage_install_inputs(boot)
         (boot / "boot.js").write_text("import init from './app/photocraft-web.js';\n", encoding="utf-8")
         self.app = app
         self.zip = self.root / "out/photocraft-web-9.9.9.zip"
@@ -262,6 +401,32 @@ class WebPackage(unittest.TestCase):
         env.update(CARGO_TARGET_DIR=str(self.root / "target"), DIST=str(self.root / "out"))
         return subprocess.run(["bash", str(self.root / "packaging/web/package.sh"), "--skip-build"],
                               capture_output=True, text=True, timeout=60, env=env, cwd=self.root)
+
+    def stage_install_inputs(self, boot):
+        repo = HERE.parent
+        shutil.copyfile(repo / "apps/photocraft-web-boot/index.html", boot / "index.html")
+        for path in (*INSTALL_ICONS.values(), ICON_NOTICE):
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(repo / path, target)
+        manifest = HERE / "web/manifest.webmanifest"
+        if manifest.is_file():
+            shutil.copyfile(manifest, self.root / "packaging/web" / manifest.name)
+
+    def test_shipping_boot_links_packaged_install_manifest(self):
+        result = self.package()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        try:
+            verify_web_install_zip(self.zip)
+        except ValueError as error:
+            self.fail(str(error))
+
+    def test_missing_install_icon_fails_package(self):
+        (self.root / INSTALL_ICONS[512]).unlink()
+        result = self.package()
+        self.assertNotEqual(result.returncode, 0, "package accepted missing install icon")
+        self.assertIn(str(INSTALL_ICONS[512]), result.stderr)
+        self.assertFalse(self.zip.exists())
 
     def test_snippets_ship_next_to_the_glue_that_imports_them(self):
         result = self.package()
@@ -280,5 +445,21 @@ class WebPackage(unittest.TestCase):
         self.assertFalse(self.zip.exists())
 
 
+def main():
+    if sys.argv[1:2] != ["--verify-web-zip"]:
+        unittest.main()
+        return 0
+    if len(sys.argv) != 3:
+        print("usage: nightly-archive-tests.py --verify-web-zip <PhotoCraft web ZIP>", file=sys.stderr)
+        return 2
+    try:
+        verify_web_install_zip(Path(sys.argv[2]))
+    except (ValueError, OSError, RuntimeError, zipfile.BadZipFile) as error:
+        print(f"PhotoCraft web ZIP install contract failed: {error}", file=sys.stderr)
+        return 1
+    print("PhotoCraft web ZIP install contract passed")
+    return 0
+
+
 if __name__ == "__main__":
-    unittest.main()
+    sys.exit(main())
