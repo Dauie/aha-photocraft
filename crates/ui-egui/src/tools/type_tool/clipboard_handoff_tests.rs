@@ -7,7 +7,7 @@ use serde_json::json;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use super::{begin_edit, text_of};
+use super::text_of;
 use crate::{PhotocraftApp, Services, TypeClipboard};
 
 type Window = Harness<'static, Box<PhotocraftApp>>;
@@ -55,11 +55,15 @@ fn window() -> (Window, Rc<ClipboardFrame>) {
 }
 
 fn add_layer(w: &mut Window, text: &str, underline: bool, y: u32) -> LayerId {
+    let ctx = w.ctx.clone();
     let app = w.state_mut();
     let id = LayerId(app.run("type.create", json!({"text":text,"underline":underline,"x":20,"y":y})).unwrap()["layer"].as_u64().unwrap());
     app.sync_views();
-    begin_edit(app, id);
+    crate::type_tool::edit_active(app, &ctx).unwrap();
     w.run_steps(4);
+    assert_eq!(w.state().ui.text_edit.as_ref().unwrap().layer, id.0);
+    let editor = w.state().canvas_tools.type_tool.editor.expect("the Type editor was drawn");
+    assert!(craft::ui::runtime::focus::is_focused(&w.ctx, editor), "the actual Type editor has keyboard focus before clipboard input");
     id
 }
 
