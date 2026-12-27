@@ -362,10 +362,15 @@ impl eframe::App for PhotocraftApp {
     /// Hand click and key input to the frame in order, then drain the platform's tablet reader (WinTab, Wayland).
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         let frame_start = gpu_canvas::now_ms();
-        // The canvas Type editor takes text without an egui text field. A click must reach
-        // it or the Layers panel before the same batch's letters are routed as shortcuts.
-        let place = if self.ui.text_edit.is_some() { crate::keystrokes::Place::Field } else { crate::keystrokes::Place::of(ctx) };
-        self.keystrokes.hand_over(ctx, raw_input, place);
+        if raw_input.events.iter().any(|event| matches!(event, egui::Event::Copy | egui::Event::Cut | egui::Event::Paste(_))) {
+            // Browser Copy/Cut write during the clipboard callback. Paste ownership in the
+            // web shell also belongs to this frame. Neither may wait behind a typing step.
+            self.keystrokes.hand_over_clipboard(ctx, raw_input);
+        } else {
+            // The canvas Type editor takes text without an egui text field.
+            let place = if self.ui.text_edit.is_some() { crate::keystrokes::Place::Field } else { crate::keystrokes::Place::of(ctx) };
+            self.keystrokes.hand_over(ctx, raw_input, place);
+        }
         let brush_repeats = crate::shortcut_dispatch::brush_shortcut_repeats(self, raw_input);
         self.framework_before_input_with_repeat(ctx, brush_repeats);
         #[cfg(not(target_arch = "wasm32"))]

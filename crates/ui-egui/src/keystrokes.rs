@@ -385,6 +385,35 @@ impl Keystrokes {
     }
 }
 
+impl Keystrokes {
+    /// Chroma's clipboard callback must deliver its event in this frame. Keep the queued prefix
+    /// in front of the new input, without using the normal focus/typing pacing for this frame.
+    pub fn hand_over_clipboard(&mut self, ctx: &egui::Context, raw: &mut RawInput) {
+        if raw.viewport_id != ViewportId::ROOT {
+            return;
+        }
+        let pass = ctx.cumulative_pass_nr();
+        let given_back = self.handed.as_ref().filter(|(at, handed)| *at == pass && raw.events.starts_with(handed)).map_or(0, |(_, handed)| handed.len());
+        self.take(raw, given_back);
+        for (event, latin) in self.waiting.drain(..).zip(self.latin.drain(..)) {
+            if let Event::Key { key, physical_key, pressed, .. } = &event {
+                if *pressed {
+                    self.held = Some(*key);
+                } else if self.held == Some(*key) {
+                    self.held = None;
+                }
+                raw.latin_layout_chars.extend(physical_key.zip(latin).filter(|_| *pressed));
+            } else if event == Event::WindowFocused(false) {
+                self.held = None;
+            }
+            raw.events.push(event);
+        }
+        self.focused = ctx.memory(|m| m.focused());
+        self.pacing = None;
+        self.handed = Some((pass, raw.events.clone()));
+    }
+}
+
 #[cfg(test)]
 #[path = "keystrokes_tests.rs"]
 mod tests;
