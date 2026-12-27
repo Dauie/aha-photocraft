@@ -201,6 +201,7 @@ impl PhotocraftApp {
             hover_doc: None,
             commands_run: 0,
             hover_layer: None,
+            keystrokes: Default::default(),
             layers_rename: None,
             layers_rows_clicked: false,
             layers_rows_focus: None,
@@ -358,9 +359,13 @@ impl eframe::App for PhotocraftApp {
         self.logic_frame(ctx, frame);
     }
 
-    /// Drain the platform's tablet reader (WinTab, Wayland) before the frame's input is processed.
+    /// Hand click and key input to the frame in order, then drain the platform's tablet reader (WinTab, Wayland).
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         let frame_start = gpu_canvas::now_ms();
+        // The canvas Type editor takes text without an egui text field. A click must reach
+        // it or the Layers panel before the same batch's letters are routed as shortcuts.
+        let place = if self.ui.text_edit.is_some() { crate::keystrokes::Place::Field } else { crate::keystrokes::Place::of(ctx) };
+        self.keystrokes.hand_over(ctx, raw_input, place);
         let brush_repeats = crate::shortcut_dispatch::brush_shortcut_repeats(self, raw_input);
         self.framework_before_input_with_repeat(ctx, brush_repeats);
         #[cfg(not(target_arch = "wasm32"))]

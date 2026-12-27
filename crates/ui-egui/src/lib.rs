@@ -101,6 +101,7 @@ mod paint_test_support;
 
 mod app;
 mod input;
+mod keystrokes;
 mod prefs;
 mod services;
 mod smart_objects_edit_contents_hint;
@@ -734,6 +735,8 @@ pub struct PhotocraftApp {
     /// The commands run from any source (`menus::invoke`, the commands keys and surfaces fire, the control channel). Every
     /// bar's and panel's version holds it (`panels::region_versions`): a command may change anything a slot shows.
     pub(crate) commands_run: u64,
+    /// Raw keys waiting for the click or editor that should receive them.
+    keystrokes: keystrokes::Keystrokes,
     /// A layer whose row the Layers panel opens for renaming in its next pass (Layer › Rename
     /// Layer, the row menu's Rename Layer…).
     pub(crate) layers_rename: Option<photocraft_doc::LayerId>,
