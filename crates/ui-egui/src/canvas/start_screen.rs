@@ -31,7 +31,7 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         StartScreen::new(Bind::bound(&mut view), Bind::bound(&mut sort), &recent)
             .thumbnails(&thumbs, &source)
             .links(&links[..])
-            .home_layout(Label::from(crate::native_menu::APP_NAME), &footer[..])
+            .home_layout(Label::from(crate::os_window::name_for(crate::os_window::identity())), &footer[..])
             .max_recent(cap.max(1))
             .card_zoom(HOME_CARD_ZOOM)
             // The list is a table of Name, Type, Recent and Size; a card shows its extension as a badge (#19553).
@@ -82,21 +82,26 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
 }
 
 /// The navigation of the Home rail: Home (the page shown, so selected), which leaves Home for the open documents, then
-/// Learn.
-fn links() -> [StartLink; 2] {
-    [
-        StartLink::command(tl!("Home"), Some(IconId::new("home")), "window.home").selected(true),
-        StartLink::url(tl!("Learn"), Some(IconId::new("sparkles")), crate::links::TUTORIALS),
-    ]
+/// Learn, the original project's tutorials (not in the web edition).
+fn links() -> Vec<StartLink> {
+    let mut links = vec![StartLink::command(tl!("Home"), Some(IconId::new("home")), "window.home").selected(true)];
+    if crate::links::COMMUNITY {
+        links.push(StartLink::url(tl!("Learn"), Some(IconId::new("sparkles")), crate::links::TUTORIALS));
+    }
+    links
 }
 
-/// The community pages, at the bottom of the Home rail.
-fn footer_links() -> [StartLink; 3] {
-    [
-        StartLink::url(tl!("Website"), Some(IconId::new("link")), crate::links::APP_PAGE),
-        // A speech bubble and a chain link, as the rail showed before the framework move (#15449).
+/// The original project's pages, at the bottom of the Home rail (not in the web edition, where About and the Help menu
+/// link its website and source).
+fn footer_links() -> Vec<StartLink> {
+    if !crate::links::COMMUNITY {
+        return Vec::new();
+    }
+    // A speech bubble and a chain link, as the rail showed before the framework move (#15449).
+    vec![
+        StartLink::url(tl!("Original PhotoCraft website"), Some(IconId::new("link")), crate::links::APP_PAGE),
         StartLink::url(tl!("Discord"), Some(IconId::new("note")), crate::links::DISCORD),
-        StartLink::url(tl!("GitHub"), Some(IconId::new("link_layers")), crate::links::GITHUB),
+        StartLink::url(tl!("Original PhotoCraft source"), Some(IconId::new("link_layers")), crate::links::GITHUB),
     ]
 }
 

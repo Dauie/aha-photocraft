@@ -19,7 +19,7 @@ use crate::i18n::{Lang, language_scope, tr};
 use crate::menus::items;
 
 /// The name the app menu, About, Hide and Quit show.
-pub const APP_NAME: &str = "PhotoCraft";
+pub const APP_NAME: &str = "Aha Chroma";
 
 /// The Mac menu layout in the saved interface language.
 #[cfg(any(target_os = "macos", test))]
@@ -33,7 +33,8 @@ fn layout(model: &items::MenuModel, ctx: &egui::Context, lang: Lang) -> Layout {
     let label = |english: &'static str| tr(lang, english).to_string();
     // The system items give way to the command the keymap gives a key to, in a menu or not (tool keys, canvas keys).
     let keys = |chord: &craft::keymap::Chord| holder(ctx, chord);
-    let options = LayoutOptions::new(APP_NAME).label(&label).keys(&keys);
+    let name = crate::os_window::name_for(crate::os_window::identity());
+    let options = LayoutOptions::new(name).label(&label).keys(&keys);
     mac_layout(model.source(), &options)
 }
 
@@ -80,7 +81,7 @@ pub fn sync(app: &mut PhotocraftApp, ctx: &egui::Context) {
     let model = items::model(app, ctx);
     let shown = (model.bar.revision(), keymap);
     for c in native.sync_with(&shown, || layout(model, ctx, lang)) {
-        log::info!("menu: {} is {} on macOS and {} in PhotoCraft; {}", c.shortcut.portable(), c.system, c.command.id, c.resolution);
+        log::info!("menu: {} is {} on macOS and {} in Aha Chroma; {}", c.shortcut.portable(), c.system, c.command.id, c.resolution);
     }
     app.services.native_menu = Some(native);
 }

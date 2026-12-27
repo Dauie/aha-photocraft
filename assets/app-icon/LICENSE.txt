@@ -1,3 +1,10 @@
+Aha Chroma replacement app icons, including stable and Nightly derivatives
+Copyright (c) 2026 Aha Studio contributors
+
+Licensed under either the MIT license or Apache License, Version 2.0, at your option.
+See ../../LICENSE-MIT, ../../LICENSE-APACHE and ../../NOTICE. No trademark rights are granted.
+The following notice applies to the historical PhotoCraft artwork only.
+
 PhotoCraft app icon (photocraft.svg, photocraft-small.svg and every file derived from them in
 this directory: photocraft-1024.png, photocraft.icns, photocraft.ico, hicolor/).
 

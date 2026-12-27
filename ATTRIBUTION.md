@@ -177,3 +177,50 @@ Windows nightly signing-policy tests generate dummy environment values, signatur
 | `sysinfo` 0.39.6 (unmodified dependency) | [sysinfo 0.39.6](https://crates.io/crates/sysinfo/0.39.6), [upstream](https://github.com/GuillaumeGomez/sysinfo) | MIT; package licence files checked, copyright notices in `NOTICE` |
 
 The Inner Glow anti-aliasing tests (`crates/compose/src/effects/inner_glow_anti_alias_tests.rs` and the GPU parity test) use original quadrilateral coverage and synthetic contours generated in code for PhotoCraft, MIT OR Apache-2.0. No files or samples came from external applications.
+
+## Aha Chroma — channel artwork and provenance
+
+The following entries supersede descriptions of the corresponding upstream art and
+its generation above. Earlier credits apply to the original revisions, not the replacement
+bytes. Historical upstream authors and rights are retained. The Aha wordmarks use outlined
+Inter. See `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`. No trademark rights are granted.
+
+| Path | Title | Author | Source | Licence |
+|---|---|---|---|---|
+| `assets/app-icon/hicolor/128x128/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/128x128/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/16x16/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/16x16/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/24x24/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/24x24/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/256x256/apps/com.ahaos.studio.chroma.nightly.png` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/256x256/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/32x32/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/32x32/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/48x48/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/48x48/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/512x512/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/512x512/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/64x64/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/scalable/apps/ai.storyteller.photocraft.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/scalable/apps/com.ahaos.studio.chroma.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/nightly-provenance.json` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-1024.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-nightly-1024.png` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-nightly.icns` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-nightly.ico` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-nightly.png` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-small.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft.icns` | Aha Chroma | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft.ico` | Aha Chroma | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-logo-white.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-logo-white.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-logo.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-logo.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-mark-black.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-mark-black.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-mark.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-mark.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |

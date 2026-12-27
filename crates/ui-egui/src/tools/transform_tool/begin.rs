@@ -551,7 +551,7 @@ fn begin_several(app: &mut PhotocraftApp, ctx: &egui::Context, doc: Arc<Document
     if tc::background_among(&doc, &ids).is_some() || ids.iter().any(|id| tc::locked_for_transform(&doc, *id)) {
         if entry == Entry::Distorting {
             use crate::canvas::CONTROLS_LOCKED;
-            let alert = craft::ui::dialog::Alert::new(tl!("PhotoCraft"), tl!(CONTROLS_LOCKED)).tone(craft::theme::variant::Tone::Bad, tl!("Error"));
+            let alert = craft::ui::dialog::Alert::new(tl!("Aha Chroma"), tl!(CONTROLS_LOCKED)).tone(craft::theme::variant::Tone::Bad, tl!("Error"));
             crate::dialogs::alerts::show(app, alert);
         } else {
             crate::dialogs::alerts::alert(app, tl!(LOCKED));

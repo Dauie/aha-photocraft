@@ -18,6 +18,9 @@
 
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+#[cfg(target_arch = "wasm32")]
+mod aha_handoff;
+
 #[cfg(any(target_arch = "wasm32", test))]
 mod diagnostics;
 
@@ -51,15 +54,19 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    /// The page's styles are a file of their own, so a strict page policy can hold.
+    const STYLES: &str = include_str!("../editor.css");
+
     /// A WebAssembly module that never downloads (or doesn't match the page) runs no Rust, so the
     /// page itself replaces the endless "Loading" with what may have gone wrong and a way to
     /// retry, without a hand-written script.
     #[test]
     fn loading_page_offers_a_reload_when_startup_stalls() {
         let html = include_str!("../index.html");
+        assert!(html.contains("<link rel=\"stylesheet\" href=\"./editor.css\">"), "the page loads its styles");
         let (_, hint) = html.split_once("<p id=\"photocraft_stalled\">").expect("stalled-startup hint in the loading element");
         assert!(hint.contains("failed to") && hint.contains("<a href=\"\">Reload</a>"), "{hint}");
-        assert!(html.contains("animation: photocraft-stalled"), "the hint appears after a delay");
+        assert!(STYLES.contains("animation: photocraft-stalled"), "the hint appears after a delay");
         assert!(!html.contains("<script"), "trunk injects the generated loader; the page has no script of its own");
     }
 
@@ -76,8 +83,8 @@ mod tests {
         assert!(element.contains("<a href=\"\">Reload</a>"), "{element}");
         assert!(element.contains("can't be recovered"), "says what is lost: {element}");
         assert!(element.contains("id=\"photocraft_stopped_detail\""), "a line for the cause: {element}");
-        assert!(html.contains("#photocraft_stopped[hidden]"), "display: flex must not defeat the hidden attribute");
-        assert!(html.contains("pointer-events: auto"), "the link works over the canvas");
+        assert!(STYLES.contains("#photocraft_stopped[hidden]"), "display: flex must not defeat the hidden attribute");
+        assert!(STYLES.contains("pointer-events: auto"), "the link works over the canvas");
         assert!(!html.contains("<script"), "still no script of its own");
     }
 }

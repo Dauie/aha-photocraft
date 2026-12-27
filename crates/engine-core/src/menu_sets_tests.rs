@@ -41,7 +41,7 @@ fn the_menus_tab_starts_at_the_built_in_default_set() {
     let mut s = crate::session();
     let r = menus(&mut s, json!({}));
     assert_eq!(r["activeSet"], json!(""), "no saved set is in use");
-    assert_eq!(r["defaultsName"], json!("PhotoCraft Defaults"), "the built-in set's name");
+    assert_eq!(r["defaultsName"], json!("Aha Chroma Defaults"), "the built-in set's name");
     assert_eq!(r["sets"], json!([]), "nothing saved yet");
     assert_eq!(r["modified"], json!(false), "the menus are the built-in set");
 }
@@ -84,7 +84,7 @@ fn new_always_makes_a_set_from_the_menus_in_use() {
 #[test]
 fn delete_is_refused_for_the_built_in_set_and_the_menus_stay() {
     let mut s = crate::session();
-    let err = s.execute("edit.menus", json!({"deleteSet": "PhotoCraft Defaults"})).unwrap_err().to_string();
+    let err = s.execute("edit.menus", json!({"deleteSet": "Aha Chroma Defaults"})).unwrap_err().to_string();
     assert!(err.contains("built-in"), "{err}");
     s.execute("edit.menus", json!({"hide": ["edit.fade"], "saveSet": "Mine"})).unwrap();
     s.execute("edit.menus", json!({"hide": ["edit.paste"]})).unwrap();
@@ -110,7 +110,7 @@ fn loading_a_set_applies_before_the_call_s_own_changes() {
     assert_eq!(s.prefs().menus.colors["edit.fill"], "red");
     assert_eq!(menus(&mut s, json!({}))["modified"], json!(true), "that extra edit is unsaved");
     // The built-in set by name, as the dropdown's first entry.
-    s.execute("edit.menus", json!({"useSet": "PhotoCraft Defaults"})).unwrap();
+    s.execute("edit.menus", json!({"useSet": "Aha Chroma Defaults"})).unwrap();
     assert!(s.prefs().menus.hidden.is_empty() && s.prefs().menus.colors.is_empty());
     let err = s.execute("edit.menus", json!({"useSet": "Nope"})).unwrap_err().to_string();
     assert!(err.contains("no menu set named `Nope`"), "{err}");
@@ -237,7 +237,7 @@ fn a_save_of_a_legacy_set_keeps_the_row_the_engine_cannot_hide() {
 fn a_saved_set_holds_only_valid_colours_and_a_bounded_count() {
     let mut s = crate::session();
     assert!(s.execute("edit.menus", json!({"sets": {"A": {"colors": {"edit.fill": "plaid"}}}})).is_err(), "unknown colour");
-    assert!(s.execute("edit.menus", json!({"sets": {"PhotoCraft Defaults": {}}})).is_err(), "the built-in name is reserved");
+    assert!(s.execute("edit.menus", json!({"sets": {"Aha Chroma Defaults": {}}})).is_err(), "the built-in name is reserved");
     let many: serde_json::Map<String, Value> = (0..=64).map(|i| (format!("S{i}"), json!({}))).collect();
     assert!(s.execute("edit.menus", json!({"sets": many})).is_err(), "65 sets in one call");
     for i in 0..64 {
@@ -756,7 +756,7 @@ fn a_name_that_works_names_one_file_and_names_the_set_back() {
     // The names the row and the Save dialog really produce still get their one file in the folder,
     // and the file names that set back (`set_name_of(path_of(name)) == name`).
     let (_tmp, dir) = folder_with(&[]);
-    for name in ["Mine", "Dark Room", "Web.v2", "PhotoCraft Defaults Copy", "Menus (modified)", ".Hidden"] {
+    for name in ["Mine", "Dark Room", "Web.v2", "Aha Chroma Defaults Copy", "Menus (modified)", ".Hidden"] {
         let want = file_name(name);
         let path = path_of(&dir, name).expect("`{name}` names a set file");
         assert_eq!(path, dir.join(&want), "one file inside the folder, not a path through it");

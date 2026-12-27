@@ -6,6 +6,15 @@ use serde_json::{Value, json};
 
 use crate::PhotocraftApp;
 
+/// Whether the original project's chat, issue tracker, tutorials and help pages are offered. The web edition leaves
+/// them out, because nobody there answers for this fork; the links to its website and source stay, as credit.
+pub const COMMUNITY: bool = cfg!(not(target_arch = "wasm32"));
+
+/// Whether the Help-menu link `id` is offered in this edition ([`COMMUNITY`]).
+pub fn offered(id: &str) -> bool {
+    COMMUNITY || !matches!(id, "help.discord" | "help.artcraftWebsite" | "help.reportIssue")
+}
+
 pub const DISCORD: &str = "https://discord.gg/artcraft";
 pub const ARTCRAFT_WEBSITE: &str = "https://getartcraft.com";
 pub const APP_PAGE: &str = "https://getartcraft.com/apps/photocraft";
@@ -24,7 +33,7 @@ pub fn url_for(id: &str) -> Option<&'static str> {
     static URLS: std::sync::OnceLock<std::collections::HashMap<&'static str, &'static str>> = std::sync::OnceLock::new();
     URLS.get_or_init(|| {
         let mut urls = std::collections::HashMap::new();
-        for &(id, url) in COMMANDS {
+        for &(id, url) in COMMANDS.iter().filter(|(id, _)| offered(id)) {
             urls.entry(id).or_insert(url);
         }
         urls

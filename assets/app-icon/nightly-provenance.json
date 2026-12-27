@@ -1,60 +1,1279 @@
 {
-  "title": "PhotoCraft nightly deep-background icons",
-  "author": "@skylartaylor",
-  "license": "MIT OR Apache-2.0",
-  "source_commit": "06afefff534fb18ca7ea2725a9f476fe477dbd29",
-  "inputs": [
+  "assets": {
+    "hicolor/128x128/apps/ai.storyteller.photocraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "10ba7fdc117e8583e4619fca0461ee0775ef0b4dfc38466ecbcdc92397365cd3",
+      "bbox": [
+        15,
+        22,
+        113,
+        106
+      ],
+      "bytes": 3001,
+      "dimensions": [
+        128,
+        128
+      ],
+      "rgba_sha256": "0df72c0d4a3fd8d223ca5f63f842ceca44c35f9b4cbcdeafb6e8d3e21643c8e6",
+      "sha256": "16569f5864638a39c480c49875fb8e767e1b338cf12142837d01044a56003b56"
+    },
+    "hicolor/128x128/apps/com.ahaos.studio.chroma.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "10ba7fdc117e8583e4619fca0461ee0775ef0b4dfc38466ecbcdc92397365cd3",
+      "bbox": [
+        15,
+        22,
+        113,
+        106
+      ],
+      "bytes": 3001,
+      "dimensions": [
+        128,
+        128
+      ],
+      "rgba_sha256": "0df72c0d4a3fd8d223ca5f63f842ceca44c35f9b4cbcdeafb6e8d3e21643c8e6",
+      "sha256": "16569f5864638a39c480c49875fb8e767e1b338cf12142837d01044a56003b56"
+    },
+    "hicolor/16x16/apps/ai.storyteller.photocraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "3fac3b8ae90c38c07bb3bee4ce9fd8f49883e6255e748e28b1a01e7c654aa55a",
+      "bbox": [
+        1,
+        2,
+        15,
+        14
+      ],
+      "bytes": 552,
+      "dimensions": [
+        16,
+        16
+      ],
+      "rgba_sha256": "2514b8c0eb3934d5e88bc9683e374d178265199eee99f7472836c6283c12b013",
+      "sha256": "7fc86190864dc85190138ade61580563ada2da82e3c9305c378fded21f5cc605"
+    },
+    "hicolor/16x16/apps/com.ahaos.studio.chroma.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "3fac3b8ae90c38c07bb3bee4ce9fd8f49883e6255e748e28b1a01e7c654aa55a",
+      "bbox": [
+        1,
+        2,
+        15,
+        14
+      ],
+      "bytes": 552,
+      "dimensions": [
+        16,
+        16
+      ],
+      "rgba_sha256": "2514b8c0eb3934d5e88bc9683e374d178265199eee99f7472836c6283c12b013",
+      "sha256": "7fc86190864dc85190138ade61580563ada2da82e3c9305c378fded21f5cc605"
+    },
+    "hicolor/24x24/apps/ai.storyteller.photocraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "14e593b82e16b5e730d96e91ad6f220e55ec886d3bb010bf21d848970af2b106",
+      "bbox": [
+        2,
+        4,
+        22,
+        20
+      ],
+      "bytes": 781,
+      "dimensions": [
+        24,
+        24
+      ],
+      "rgba_sha256": "e537499e51c91b7eb549f2ccd285d397477f24a01a6131bc4bb027577dbf9f3f",
+      "sha256": "1bdaec9cddcaed1b5f20996245ce4a34da27e20487783da9598526072579890b"
+    },
+    "hicolor/24x24/apps/com.ahaos.studio.chroma.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "14e593b82e16b5e730d96e91ad6f220e55ec886d3bb010bf21d848970af2b106",
+      "bbox": [
+        2,
+        4,
+        22,
+        20
+      ],
+      "bytes": 781,
+      "dimensions": [
+        24,
+        24
+      ],
+      "rgba_sha256": "e537499e51c91b7eb549f2ccd285d397477f24a01a6131bc4bb027577dbf9f3f",
+      "sha256": "1bdaec9cddcaed1b5f20996245ce4a34da27e20487783da9598526072579890b"
+    },
+    "hicolor/256x256/apps/ai.storyteller.photocraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "cdae658184e664a57cd712e7b41a399be2c233d1f3905dd7743517b7f7ee0629",
+      "bbox": [
+        30,
+        44,
+        226,
+        212
+      ],
+      "bytes": 6547,
+      "dimensions": [
+        256,
+        256
+      ],
+      "rgba_sha256": "d421279225aa0775a8f6f445da54f258a532124430e78fb61849c856f44d547d",
+      "sha256": "c6c255f6264c7104d81d6ca452c5ea68952643f8e3b7724e7b8900e1c14b51dc"
+    },
+    "hicolor/256x256/apps/com.ahaos.studio.chroma.nightly.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "cdae658184e664a57cd712e7b41a399be2c233d1f3905dd7743517b7f7ee0629",
+      "bbox": [
+        30,
+        44,
+        226,
+        212
+      ],
+      "bytes": 6567,
+      "dimensions": [
+        256,
+        256
+      ],
+      "rgba_sha256": "cfd8ede6e5028f5221c6e8beb58283c2091159c54c4e14716d2767a4a3730d84",
+      "sha256": "66e679b3fd9509e94df21c3eab2ef04ff900d5fd9c0ce36babf510b91012a8b1"
+    },
+    "hicolor/256x256/apps/com.ahaos.studio.chroma.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "cdae658184e664a57cd712e7b41a399be2c233d1f3905dd7743517b7f7ee0629",
+      "bbox": [
+        30,
+        44,
+        226,
+        212
+      ],
+      "bytes": 6547,
+      "dimensions": [
+        256,
+        256
+      ],
+      "rgba_sha256": "d421279225aa0775a8f6f445da54f258a532124430e78fb61849c856f44d547d",
+      "sha256": "c6c255f6264c7104d81d6ca452c5ea68952643f8e3b7724e7b8900e1c14b51dc"
+    },
+    "hicolor/32x32/apps/ai.storyteller.photocraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "91deb9064d201b0b73612f4505a6050ec8d86fa06bb830a779307a954923bcae",
+      "bbox": [
+        3,
+        5,
+        29,
+        27
+      ],
+      "bytes": 979,
+      "dimensions": [
+        32,
+        32
+      ],
+      "rgba_sha256": "b6286a5a725f58d7e02588decb5a7b769a19d20eb2c197fff06d126274450109",
+      "sha256": "00147b1fc4720654de47822757fb9fa6be59b5f8238b88cb4c354e6e3a2d6c63"
+    },
+    "hicolor/32x32/apps/com.ahaos.studio.chroma.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "91deb9064d201b0b73612f4505a6050ec8d86fa06bb830a779307a954923bcae",
+      "bbox": [
+        3,
+        5,
+        29,
+        27
+      ],
+      "bytes": 979,
+      "dimensions": [
+        32,
+        32
+      ],
+      "rgba_sha256": "b6286a5a725f58d7e02588decb5a7b769a19d20eb2c197fff06d126274450109",
+      "sha256": "00147b1fc4720654de47822757fb9fa6be59b5f8238b88cb4c354e6e3a2d6c63"
+    },
+    "hicolor/48x48/apps/ai.storyteller.photocraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "e1d71aeddbaf7550308521605de36f4c661a7d21e49a1efd88fe435abd45d115",
+      "bbox": [
+        5,
+        8,
+        43,
+        40
+      ],
+      "bytes": 1392,
+      "dimensions": [
+        48,
+        48
+      ],
+      "rgba_sha256": "91d36d2e3401f5abf45cdacf4dd41654f3241218ff0d96820efb95c2105c4906",
+      "sha256": "53329c1df3812b90f54fd3876cd37fe50cdded8c8f55c6361e26e37d96b604f1"
+    },
+    "hicolor/48x48/apps/com.ahaos.studio.chroma.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "e1d71aeddbaf7550308521605de36f4c661a7d21e49a1efd88fe435abd45d115",
+      "bbox": [
+        5,
+        8,
+        43,
+        40
+      ],
+      "bytes": 1392,
+      "dimensions": [
+        48,
+        48
+      ],
+      "rgba_sha256": "91d36d2e3401f5abf45cdacf4dd41654f3241218ff0d96820efb95c2105c4906",
+      "sha256": "53329c1df3812b90f54fd3876cd37fe50cdded8c8f55c6361e26e37d96b604f1"
+    },
+    "hicolor/512x512/apps/ai.storyteller.photocraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "82be1d7bd3f5615412276226cd283400da1914257de85239f156d1b91bb6f5af",
+      "bbox": [
+        60,
+        88,
+        452,
+        424
+      ],
+      "bytes": 16969,
+      "dimensions": [
+        512,
+        512
+      ],
+      "rgba_sha256": "6baf633c396f7db5ac4c7b44327a7458ba60f0fb1177da0ae4b8a018277cc251",
+      "sha256": "97a96e43356c4dd8c89930d276aeb51812dd3ebeeb6f5a44fb3f6bd8eb264bbc"
+    },
+    "hicolor/512x512/apps/com.ahaos.studio.chroma.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "82be1d7bd3f5615412276226cd283400da1914257de85239f156d1b91bb6f5af",
+      "bbox": [
+        60,
+        88,
+        452,
+        424
+      ],
+      "bytes": 16969,
+      "dimensions": [
+        512,
+        512
+      ],
+      "rgba_sha256": "6baf633c396f7db5ac4c7b44327a7458ba60f0fb1177da0ae4b8a018277cc251",
+      "sha256": "97a96e43356c4dd8c89930d276aeb51812dd3ebeeb6f5a44fb3f6bd8eb264bbc"
+    },
+    "hicolor/64x64/apps/ai.storyteller.photocraft.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "372cc8da76438cb46ce16c995c468b8f2b29c102c03edea32e6a487d57bc4489",
+      "bbox": [
+        7,
+        11,
+        57,
+        53
+      ],
+      "bytes": 1635,
+      "dimensions": [
+        64,
+        64
+      ],
+      "rgba_sha256": "16caa19c78e5914a2055d5c8f02830f2604c2e941028bf608d3da3744a6f8479",
+      "sha256": "da45ade9225f9aa7544eb4f2d97cbbcc87c38f8c3f328544fe56feff6d747ec6"
+    },
+    "hicolor/64x64/apps/com.ahaos.studio.chroma.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "372cc8da76438cb46ce16c995c468b8f2b29c102c03edea32e6a487d57bc4489",
+      "bbox": [
+        7,
+        11,
+        57,
+        53
+      ],
+      "bytes": 1635,
+      "dimensions": [
+        64,
+        64
+      ],
+      "rgba_sha256": "16caa19c78e5914a2055d5c8f02830f2604c2e941028bf608d3da3744a6f8479",
+      "sha256": "da45ade9225f9aa7544eb4f2d97cbbcc87c38f8c3f328544fe56feff6d747ec6"
+    },
+    "hicolor/scalable/apps/ai.storyteller.photocraft.svg": {
+      "bytes": 1191,
+      "sha256": "7fa637e114809daa83998a3f8147a079c681c2befe630d45445b5fe0e7172cc3"
+    },
+    "hicolor/scalable/apps/com.ahaos.studio.chroma.svg": {
+      "bytes": 1191,
+      "sha256": "7fa637e114809daa83998a3f8147a079c681c2befe630d45445b5fe0e7172cc3"
+    },
+    "photocraft-1024.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "fb1907b9641b82f7b6f2e501e48812ba28ff075bee407bdfc1f98c415f965ae4",
+      "bbox": [
+        120,
+        176,
+        904,
+        848
+      ],
+      "bytes": 60269,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "ae8ed41e3c666ada021d34d073216e0495ee8863e33fca6c36f05aee90bd0b4d",
+      "sha256": "2ab5a2894bf349a9e601246fc6c6a36ceadddde53ce533e94d722e806db0f245"
+    },
+    "photocraft-nightly-1024.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "8bedac8456f916c2269b17e98ceb448dafe1c2438f3e5720f2f2e46508017f6d",
+      "bbox": [
+        194,
+        239,
+        830,
+        785
+      ],
+      "bytes": 101409,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "rgba_sha256": "eb25c24e895b0f48ef495eda6483c0f3fb13007e2d50b276133b8525e350fcd5",
+      "sha256": "8f3ed78d9af50d3b8138f68cf5ee6e1d11b03487ca46f750a99db44c908015a7"
+    },
+    "photocraft-nightly.icns": {
+      "bytes": 216462,
+      "frames": [
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "f09514b190b5bc1d9f7552384a021723e2912c30d6e3726959ad7f051007e102",
+          "bbox": [
+            0,
+            1,
+            16,
+            15
+          ],
+          "bytes": 615,
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgba_sha256": "856907b270f5c64591a2a3eba7d68cdea3e2b1dcadb980176ba269e4180ff0a0",
+          "sha256": "57e88e701bbf3e7788866a02340778a85dbdb1ba58fd73d8d4d41d0855822dcb"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "52e9d4d2e1510d636418e101077afdb4983c1de88573d0e658dff0467e28515d",
+          "bbox": [
+            4,
+            5,
+            28,
+            27
+          ],
+          "bytes": 1244,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "9d91a0945498320314e0d726d7120f7615b74bcfc3014944678fc06aeca22f2d",
+          "sha256": "78ff5bf34145aa41f25dd6f1ec05de23ea92a5b7e93252de83c3797336d6848b"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "6ce9a53ae76def92ff21636114dafdc9c5d01db20d52c83989bb68f1924b1d83",
+          "bbox": [
+            10,
+            12,
+            54,
+            52
+          ],
+          "bytes": 2736,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "185dbddb97f830c9ff7c6dfdb98bb682b76e505cbb965bed69025c5b8bf51614",
+          "sha256": "1cf71c7ad0d585b27eebc1acbb6650aaf65a0b763481ecb83cd08ba447dd2efc"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "500e8ca828e1add6ff378c4cac3fc8264f89c280b1877724e09cee2518aae5d4",
+          "bbox": [
+            22,
+            28,
+            106,
+            100
+          ],
+          "bytes": 5876,
+          "dimensions": [
+            128,
+            128
+          ],
+          "rgba_sha256": "21b068541af04522417cd6a949f3ce7cc7a4ce3bf78d6750da139a5f4415b6a2",
+          "sha256": "438db8f050f2ee7f7904d233317542a95ca5987c15527cafef91091ef8c44934"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "5e81e9e00a851a088edccaaaf48343095d87a3f110ffd031b1b3f98678276167",
+          "bbox": [
+            46,
+            58,
+            210,
+            198
+          ],
+          "bytes": 13400,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "ace116f2fc2f985e091f906932d3bce13f73bf4c89e6d5957d57711a478747d1",
+          "sha256": "285ba152cf90125be3257e33b7e92b3cfdcadb4fc0f819c6597b6aee6ad6db27"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "8833af636b4a2138daeb525c4ebc3e435128088fc94384d44b05c0e10e63b0b8",
+          "bbox": [
+            96,
+            118,
+            416,
+            394
+          ],
+          "bytes": 36853,
+          "dimensions": [
+            512,
+            512
+          ],
+          "rgba_sha256": "944af69521ef72c874a1dc65ee72d2b1acee4cb961749b7477977caac85c4c9a",
+          "sha256": "63af926d4a4c68601c9c715e54a0184d92a2eb216c25d5ecd7c53dc379cec069"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "8bedac8456f916c2269b17e98ceb448dafe1c2438f3e5720f2f2e46508017f6d",
+          "bbox": [
+            194,
+            239,
+            830,
+            785
+          ],
+          "bytes": 101409,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "rgba_sha256": "eb25c24e895b0f48ef495eda6483c0f3fb13007e2d50b276133b8525e350fcd5",
+          "sha256": "8f3ed78d9af50d3b8138f68cf5ee6e1d11b03487ca46f750a99db44c908015a7"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "52e9d4d2e1510d636418e101077afdb4983c1de88573d0e658dff0467e28515d",
+          "bbox": [
+            4,
+            5,
+            28,
+            27
+          ],
+          "bytes": 1244,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "9d91a0945498320314e0d726d7120f7615b74bcfc3014944678fc06aeca22f2d",
+          "sha256": "78ff5bf34145aa41f25dd6f1ec05de23ea92a5b7e93252de83c3797336d6848b"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "6ce9a53ae76def92ff21636114dafdc9c5d01db20d52c83989bb68f1924b1d83",
+          "bbox": [
+            10,
+            12,
+            54,
+            52
+          ],
+          "bytes": 2736,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "185dbddb97f830c9ff7c6dfdb98bb682b76e505cbb965bed69025c5b8bf51614",
+          "sha256": "1cf71c7ad0d585b27eebc1acbb6650aaf65a0b763481ecb83cd08ba447dd2efc"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "5e81e9e00a851a088edccaaaf48343095d87a3f110ffd031b1b3f98678276167",
+          "bbox": [
+            46,
+            58,
+            210,
+            198
+          ],
+          "bytes": 13400,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "ace116f2fc2f985e091f906932d3bce13f73bf4c89e6d5957d57711a478747d1",
+          "sha256": "285ba152cf90125be3257e33b7e92b3cfdcadb4fc0f819c6597b6aee6ad6db27"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "8833af636b4a2138daeb525c4ebc3e435128088fc94384d44b05c0e10e63b0b8",
+          "bbox": [
+            96,
+            118,
+            416,
+            394
+          ],
+          "bytes": 36853,
+          "dimensions": [
+            512,
+            512
+          ],
+          "rgba_sha256": "944af69521ef72c874a1dc65ee72d2b1acee4cb961749b7477977caac85c4c9a",
+          "sha256": "63af926d4a4c68601c9c715e54a0184d92a2eb216c25d5ecd7c53dc379cec069"
+        }
+      ],
+      "sha256": "de796fb9cd9a433258aff5ce21d31c6bc91c5e6261db836c39d5b0d14d97c195"
+    },
+    "photocraft-nightly.ico": {
+      "bytes": 18093,
+      "frames": [
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "3fac3b8ae90c38c07bb3bee4ce9fd8f49883e6255e748e28b1a01e7c654aa55a",
+          "bbox": [
+            1,
+            2,
+            15,
+            14
+          ],
+          "bytes": 550,
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgba_sha256": "91bfd122b97681fdd44030c3b6cd9844e0f8d3f1f286af39e0e778032677f1f4",
+          "sha256": "8eff55313ea4e55e30d10eb616a0f1e1d53479b4cc64d24b5d78eb98b3d867df"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "2fba9e9b2a7cf502b5f455da659d4e9108e8b00b907e8f93535bc75a7c19f575",
+          "bbox": [
+            0,
+            1,
+            20,
+            19
+          ],
+          "bytes": 887,
+          "dimensions": [
+            20,
+            20
+          ],
+          "rgba_sha256": "d590ff812a2ac8c756ce4cc0686b169d319fb8f3f2572c4928144b3c75e9c8bc",
+          "sha256": "abe84f1c0667c39992473c61d27a1532452105b173ffdfd5ceaee37e0cef7338"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "14e593b82e16b5e730d96e91ad6f220e55ec886d3bb010bf21d848970af2b106",
+          "bbox": [
+            2,
+            4,
+            22,
+            20
+          ],
+          "bytes": 779,
+          "dimensions": [
+            24,
+            24
+          ],
+          "rgba_sha256": "b235bcbb89183681e83a68f43d463759b2ed46692d916c2021a80f0099bcd1d7",
+          "sha256": "8f3783ef98dd3f3aa3b1caf8e065d9cef353d12f1aac0c6ef07a9722f8603033"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "91deb9064d201b0b73612f4505a6050ec8d86fa06bb830a779307a954923bcae",
+          "bbox": [
+            3,
+            5,
+            29,
+            27
+          ],
+          "bytes": 972,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "58f15f755eeabfb1a6c9b119ffd68a7af72160436eb51c7bf0b326b8d1ee12b3",
+          "sha256": "7fa296063022b55779a583e1f42ca48f48fc698eff51fe58807cd0b0fbfa0971"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "0a10163204b5a52699ed0b27b9ab0e423df569809c1d84d23a821d155329f10d",
+          "bbox": [
+            2,
+            4,
+            38,
+            36
+          ],
+          "bytes": 2092,
+          "dimensions": [
+            40,
+            40
+          ],
+          "rgba_sha256": "eb1972fb35862c6aed8ac1a33d087760ac4ee30860d5a873d616e075231bdf63",
+          "sha256": "68e0bfce64d42b001fc53a674140634696a97288094be2f96013cc26dd2399b2"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "e1d71aeddbaf7550308521605de36f4c661a7d21e49a1efd88fe435abd45d115",
+          "bbox": [
+            5,
+            8,
+            43,
+            40
+          ],
+          "bytes": 1375,
+          "dimensions": [
+            48,
+            48
+          ],
+          "rgba_sha256": "69cc8b3339ec7cf2b4117e47e1bfb3b0c4f98b50391605923018fa64ac78571b",
+          "sha256": "94bddc389b45aeae863c5ac45faadcde4bc5a49d223c8e63331e1e47504c24e0"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "372cc8da76438cb46ce16c995c468b8f2b29c102c03edea32e6a487d57bc4489",
+          "bbox": [
+            7,
+            11,
+            57,
+            53
+          ],
+          "bytes": 1678,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "076f7a7bcdd7d0aee24f3f532b0bbc11915d6919c6d12d1423a49139122ce7f1",
+          "sha256": "709213d756c6363dd8a8f90e3807f37a3d6a3d435333de8eaf4922c8b55ae68a"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "10ba7fdc117e8583e4619fca0461ee0775ef0b4dfc38466ecbcdc92397365cd3",
+          "bbox": [
+            15,
+            22,
+            113,
+            106
+          ],
+          "bytes": 3043,
+          "dimensions": [
+            128,
+            128
+          ],
+          "rgba_sha256": "ecb6f6e474d2eb5534b87b2b4171a1db0596378bddddd5079e6a2df337f490e8",
+          "sha256": "e136184153e85056959c27580ee266f3e76e76ed992e3b01f07dceab0f6af6cb"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "cdae658184e664a57cd712e7b41a399be2c233d1f3905dd7743517b7f7ee0629",
+          "bbox": [
+            30,
+            44,
+            226,
+            212
+          ],
+          "bytes": 6567,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "cfd8ede6e5028f5221c6e8beb58283c2091159c54c4e14716d2767a4a3730d84",
+          "sha256": "66e679b3fd9509e94df21c3eab2ef04ff900d5fd9c0ce36babf510b91012a8b1"
+        }
+      ],
+      "sha256": "c6cbb87eb7bf2a34dd55b122000a4ef96c1ec4ea7b2a141b954307bad32caaf6"
+    },
+    "photocraft-nightly.png": {
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_sha256": "cdae658184e664a57cd712e7b41a399be2c233d1f3905dd7743517b7f7ee0629",
+      "bbox": [
+        30,
+        44,
+        226,
+        212
+      ],
+      "bytes": 6567,
+      "dimensions": [
+        256,
+        256
+      ],
+      "rgba_sha256": "cfd8ede6e5028f5221c6e8beb58283c2091159c54c4e14716d2767a4a3730d84",
+      "sha256": "66e679b3fd9509e94df21c3eab2ef04ff900d5fd9c0ce36babf510b91012a8b1"
+    },
+    "photocraft-small.svg": {
+      "bytes": 1191,
+      "sha256": "7fa637e114809daa83998a3f8147a079c681c2befe630d45445b5fe0e7172cc3"
+    },
+    "photocraft.icns": {
+      "bytes": 224727,
+      "frames": [
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "f09514b190b5bc1d9f7552384a021723e2912c30d6e3726959ad7f051007e102",
+          "bbox": [
+            0,
+            1,
+            16,
+            15
+          ],
+          "bytes": 620,
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgba_sha256": "52c811fb135c2246cdae4a273a952e602d01dfed3dfc369f7b652352528d6af7",
+          "sha256": "0ad223bcba3e8497dd117b588d2982fa76de942eb54523eb969fb570815d1108"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "52e9d4d2e1510d636418e101077afdb4983c1de88573d0e658dff0467e28515d",
+          "bbox": [
+            4,
+            5,
+            28,
+            27
+          ],
+          "bytes": 1252,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "2b6bb356011f0160b16bea1fa506fdd82f06adb0997bb94a502b71f458b3af14",
+          "sha256": "340743aa67fb7252719bf280d6e6bdf48382723de9f80721b52882d59c494a0f"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "6ce9a53ae76def92ff21636114dafdc9c5d01db20d52c83989bb68f1924b1d83",
+          "bbox": [
+            10,
+            12,
+            54,
+            52
+          ],
+          "bytes": 2750,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "5d4b299860eba1fe6f90f4c5558e638da35881b4f2b79a0cf993156a1beb9ac1",
+          "sha256": "26ec50aa9504a38c4ddc22d0109e33065b9bed27ea338395af8e20b764533804"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "500e8ca828e1add6ff378c4cac3fc8264f89c280b1877724e09cee2518aae5d4",
+          "bbox": [
+            22,
+            28,
+            106,
+            100
+          ],
+          "bytes": 5813,
+          "dimensions": [
+            128,
+            128
+          ],
+          "rgba_sha256": "50f4071cc4cb301f0cac8f8b21f3dcda49f42289208fdb86240d4720d8f8fbce",
+          "sha256": "6b668b3acd8e155368f7ff736eeaa7584d501ad02d2726dd7a9a68328c7139c7"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "5e81e9e00a851a088edccaaaf48343095d87a3f110ffd031b1b3f98678276167",
+          "bbox": [
+            46,
+            58,
+            210,
+            198
+          ],
+          "bytes": 13616,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "8d7c3c8a06a35a144965b97b59c3838a619484ae3bb55174af238e33fa53a158",
+          "sha256": "b5b9a36591659c188f6a30e478d44eed5edd2a095fee7f93d2fe9e95eae0e3cb"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "8833af636b4a2138daeb525c4ebc3e435128088fc94384d44b05c0e10e63b0b8",
+          "bbox": [
+            96,
+            118,
+            416,
+            394
+          ],
+          "bytes": 38229,
+          "dimensions": [
+            512,
+            512
+          ],
+          "rgba_sha256": "c2f30d2f5b5c2c863e563314fa9b1fde3b160329fdee27ed312ab48956970bc4",
+          "sha256": "dcb52ffcfd402008df29e5af811b78f445b9d373cd83c17bae1ebe4762dba6ae"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "8bedac8456f916c2269b17e98ceb448dafe1c2438f3e5720f2f2e46508017f6d",
+          "bbox": [
+            194,
+            239,
+            830,
+            785
+          ],
+          "bytes": 106504,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "rgba_sha256": "194ff7385efaba129793a221c43132d0d05fe418845a13bf3637f6bf05eb0707",
+          "sha256": "caa841602d3923d69286661cf3d67c1df89b31557924d5b4a5970003e1200f52"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "52e9d4d2e1510d636418e101077afdb4983c1de88573d0e658dff0467e28515d",
+          "bbox": [
+            4,
+            5,
+            28,
+            27
+          ],
+          "bytes": 1252,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "2b6bb356011f0160b16bea1fa506fdd82f06adb0997bb94a502b71f458b3af14",
+          "sha256": "340743aa67fb7252719bf280d6e6bdf48382723de9f80721b52882d59c494a0f"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "6ce9a53ae76def92ff21636114dafdc9c5d01db20d52c83989bb68f1924b1d83",
+          "bbox": [
+            10,
+            12,
+            54,
+            52
+          ],
+          "bytes": 2750,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "5d4b299860eba1fe6f90f4c5558e638da35881b4f2b79a0cf993156a1beb9ac1",
+          "sha256": "26ec50aa9504a38c4ddc22d0109e33065b9bed27ea338395af8e20b764533804"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "5e81e9e00a851a088edccaaaf48343095d87a3f110ffd031b1b3f98678276167",
+          "bbox": [
+            46,
+            58,
+            210,
+            198
+          ],
+          "bytes": 13616,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "8d7c3c8a06a35a144965b97b59c3838a619484ae3bb55174af238e33fa53a158",
+          "sha256": "b5b9a36591659c188f6a30e478d44eed5edd2a095fee7f93d2fe9e95eae0e3cb"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "8833af636b4a2138daeb525c4ebc3e435128088fc94384d44b05c0e10e63b0b8",
+          "bbox": [
+            96,
+            118,
+            416,
+            394
+          ],
+          "bytes": 38229,
+          "dimensions": [
+            512,
+            512
+          ],
+          "rgba_sha256": "c2f30d2f5b5c2c863e563314fa9b1fde3b160329fdee27ed312ab48956970bc4",
+          "sha256": "dcb52ffcfd402008df29e5af811b78f445b9d373cd83c17bae1ebe4762dba6ae"
+        }
+      ],
+      "sha256": "59335c98511982f50b85906f55546872c404cb91df9c475c661113b39b0b27ad"
+    },
+    "photocraft.ico": {
+      "bytes": 17989,
+      "frames": [
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "3fac3b8ae90c38c07bb3bee4ce9fd8f49883e6255e748e28b1a01e7c654aa55a",
+          "bbox": [
+            1,
+            2,
+            15,
+            14
+          ],
+          "bytes": 552,
+          "dimensions": [
+            16,
+            16
+          ],
+          "rgba_sha256": "2514b8c0eb3934d5e88bc9683e374d178265199eee99f7472836c6283c12b013",
+          "sha256": "7fc86190864dc85190138ade61580563ada2da82e3c9305c378fded21f5cc605"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "2fba9e9b2a7cf502b5f455da659d4e9108e8b00b907e8f93535bc75a7c19f575",
+          "bbox": [
+            0,
+            1,
+            20,
+            19
+          ],
+          "bytes": 896,
+          "dimensions": [
+            20,
+            20
+          ],
+          "rgba_sha256": "bcad6a9003fe078f8253f5a2810c1e19efac4f782c96b60996a882163b9573cc",
+          "sha256": "94551b083252007568e2b3ebd8d9d2a9cf9863510f7332402d7df316841622c1"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "14e593b82e16b5e730d96e91ad6f220e55ec886d3bb010bf21d848970af2b106",
+          "bbox": [
+            2,
+            4,
+            22,
+            20
+          ],
+          "bytes": 781,
+          "dimensions": [
+            24,
+            24
+          ],
+          "rgba_sha256": "e537499e51c91b7eb549f2ccd285d397477f24a01a6131bc4bb027577dbf9f3f",
+          "sha256": "1bdaec9cddcaed1b5f20996245ce4a34da27e20487783da9598526072579890b"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "91deb9064d201b0b73612f4505a6050ec8d86fa06bb830a779307a954923bcae",
+          "bbox": [
+            3,
+            5,
+            29,
+            27
+          ],
+          "bytes": 979,
+          "dimensions": [
+            32,
+            32
+          ],
+          "rgba_sha256": "b6286a5a725f58d7e02588decb5a7b769a19d20eb2c197fff06d126274450109",
+          "sha256": "00147b1fc4720654de47822757fb9fa6be59b5f8238b88cb4c354e6e3a2d6c63"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "0a10163204b5a52699ed0b27b9ab0e423df569809c1d84d23a821d155329f10d",
+          "bbox": [
+            2,
+            4,
+            38,
+            36
+          ],
+          "bytes": 2056,
+          "dimensions": [
+            40,
+            40
+          ],
+          "rgba_sha256": "e30c25e2c3de7fbaa2bfae7232b641059562e09c75a29c52c3c80fe4e3e53148",
+          "sha256": "467a2a122f1c05d39fae7335c807a76cd50a744f29d56546c19e0b3ec7e05b5c"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "e1d71aeddbaf7550308521605de36f4c661a7d21e49a1efd88fe435abd45d115",
+          "bbox": [
+            5,
+            8,
+            43,
+            40
+          ],
+          "bytes": 1392,
+          "dimensions": [
+            48,
+            48
+          ],
+          "rgba_sha256": "91d36d2e3401f5abf45cdacf4dd41654f3241218ff0d96820efb95c2105c4906",
+          "sha256": "53329c1df3812b90f54fd3876cd37fe50cdded8c8f55c6361e26e37d96b604f1"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "372cc8da76438cb46ce16c995c468b8f2b29c102c03edea32e6a487d57bc4489",
+          "bbox": [
+            7,
+            11,
+            57,
+            53
+          ],
+          "bytes": 1635,
+          "dimensions": [
+            64,
+            64
+          ],
+          "rgba_sha256": "16caa19c78e5914a2055d5c8f02830f2604c2e941028bf608d3da3744a6f8479",
+          "sha256": "da45ade9225f9aa7544eb4f2d97cbbcc87c38f8c3f328544fe56feff6d747ec6"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "10ba7fdc117e8583e4619fca0461ee0775ef0b4dfc38466ecbcdc92397365cd3",
+          "bbox": [
+            15,
+            22,
+            113,
+            106
+          ],
+          "bytes": 3001,
+          "dimensions": [
+            128,
+            128
+          ],
+          "rgba_sha256": "0df72c0d4a3fd8d223ca5f63f842ceca44c35f9b4cbcdeafb6e8d3e21643c8e6",
+          "sha256": "16569f5864638a39c480c49875fb8e767e1b338cf12142837d01044a56003b56"
+        },
+        {
+          "alpha": [
+            0,
+            255
+          ],
+          "alpha_sha256": "cdae658184e664a57cd712e7b41a399be2c233d1f3905dd7743517b7f7ee0629",
+          "bbox": [
+            30,
+            44,
+            226,
+            212
+          ],
+          "bytes": 6547,
+          "dimensions": [
+            256,
+            256
+          ],
+          "rgba_sha256": "d421279225aa0775a8f6f445da54f258a532124430e78fb61849c856f44d547d",
+          "sha256": "c6c255f6264c7104d81d6ca452c5ea68952643f8e3b7724e7b8900e1c14b51dc"
+        }
+      ],
+      "sha256": "5ff4058c7c6911520f3799bbc50ea486ee386178620ee0c040695943faa92c12"
+    },
+    "photocraft.svg": {
+      "bytes": 1191,
+      "sha256": "7fa637e114809daa83998a3f8147a079c681c2befe630d45445b5fe0e7172cc3"
+    }
+  },
+  "author": "Aha Studio contributors",
+  "channels": [
     {
-      "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png",
-      "sha256": "efd02e0b8ea76c59fbc3a9692ddc21faae6064cc9f9492898df1facec3b5b57d",
-      "purpose": "Windows/Linux native256 master"
+      "app_id": "com.ahaos.studio.chroma",
+      "channel": "stable",
+      "cli": "aha-chroma-cli",
+      "control_env": "AHA_CHROMA_CONTROL_",
+      "display": "Aha Chroma",
+      "package": "aha-chroma",
+      "profile": "com.ahaos.studio.chroma",
+      "upgrade_code": "9CD9C558-804E-4778-89F8-7CAB6501D934",
+      "upstream": "PhotoCraft"
     },
     {
-      "path": "assets/app-icon/photocraft-1024.png",
-      "sha256": "00a39c5ccbcb2b5f144573b1cedb6c387c4416ad06fd1cf2865b0737458ee704",
-      "purpose": "native padded Mac1024 master; not upscaled from256"
+      "app_id": "com.ahaos.studio.chroma.nightly",
+      "channel": "nightly",
+      "cli": "aha-chroma-nightly-cli",
+      "control_env": "AHA_CHROMA_NIGHTLY_CONTROL_",
+      "display": "Aha Chroma Nightly",
+      "package": "aha-chroma-nightly",
+      "profile": "com.ahaos.studio.chroma.nightly",
+      "upgrade_code": "7ECD2655-75A2-4A59-9FC1-2479182EAB86",
+      "upstream": "PhotoCraft"
     }
   ],
-  "method": {
-    "kind": "original code-generated derivative of the project-owned icon",
-    "original_palette": {
-      "ink": "#0b0b0c",
-      "paper": "#efe9dc",
-      "background": "#2f7bf5"
-    },
-    "nightly_background": "#22395d",
-    "transform": "Fit background contribution in the existing ink/paper/background palette and change only that contribution. Preserve alpha/padding and neutral foreground/detail RGBA. Derive native-size frames separately from their corresponding unchanged-resolution masters and pack PNG frames into ICO/ICNS. No crescent, letter or badge.",
-    "generator_sha256": "a04dcbba501985de729d37d352597de6ffb2ad993f1596eced6b12bffc114d85"
+  "generator": {
+    "path": "packaging/aha_icons.py",
+    "pillow": "12.1.1",
+    "sha256": "60d605d42dc2b63cc0bb6b79561f5a96bee1ae6e829e3a9b656b4f54d782d1ed"
   },
-  "outputs": {
-    "assets/app-icon/photocraft-nightly.png": "7a79aff027f9f95cef0edc0a84ce3791af302b6351ebca4d0e736477e3b3f031",
-    "assets/app-icon/photocraft-nightly.ico": "87f67bc7b9ce18f54ab62769d7e6849d9ed0fd2658fce7db1a1eb05140fad2f4",
-    "assets/app-icon/photocraft-nightly-1024.png": "8de1e42f70720c7b8c66f40f443e7f7a423690cfcb062725d2e563c5f8fd51b1",
-    "assets/app-icon/photocraft-nightly.icns": "9ceecf811014509cc1444f44aaa0d31715a1e2439e943aec77c510dd4b2bf8f0"
-  },
-  "ico_frame_sizes": [
-    16,
-    20,
-    24,
-    32,
-    40,
-    48,
-    64,
-    128,
-    256
-  ],
-  "icns_png_slots": {
-    "icp4": 16,
-    "icp5": 32,
-    "ic11": 32,
-    "icp6": 64,
-    "ic12": 64,
-    "ic07": 128,
-    "ic08": 256,
-    "ic13": 256,
-    "ic09": 512,
-    "ic14": 512,
-    "ic10": 1024
-  },
-  "validation": "Source/input/output hashes, PNG CRC/dimensions and exact container members checked; supplied generator pixel proof preserves foreground/alpha. Visual comparison reviewed. Native Explorer/Finder/iconutil/app-package qualification remains unrun."
+  "license": "MIT OR Apache-2.0; trademarks reserved",
+  "method": "Real RGBA exports. Premultiplied Lanczos from native 1024 for 20/40 and Apple 824 at (100,100) on 1024. Nightly: round(0.8 * RGB) per final pixel; copy alpha. No SVG rendering.",
+  "schema": "aha-studio/channel-icons/v1",
+  "source_master": "photocraft-1024.png",
+  "source_name": "photocraft"
 }

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><title>Aha Chroma</title><defs>
+<linearGradient id="ribbon" x1="40" y1="40" x2="226" y2="226" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2563EB"/><stop offset=".34" stop-color="#5744FF"/>
+<stop offset=".53" stop-color="#8B5CF6"/><stop offset=".73" stop-color="#FF6B8B"/>
+<stop offset="1" stop-color="#FFC557"/></linearGradient>
+<radialGradient id="light" cx="52" cy="60" r="110" gradientUnits="userSpaceOnUse">
+<stop stop-color="#29C7FF" stop-opacity=".9"/><stop offset="1" stop-color="#29C7FF" stop-opacity="0"/></radialGradient>
+<linearGradient id="fold" x1="20" y1="150" x2="120" y2="240" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2563EB"/><stop offset=".47" stop-color="#374DFF"/><stop offset="1" stop-color="#9B55FF"/></linearGradient>
+</defs><g fill="url(#ribbon)" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"><path d="M60 44H196Q226 44 226 74V182Q226 212 196 212H60Q30 212 30 182V74Q30 44 60 44ZM52 152L91 107Q100 96 110 108L153 158L181 131Q189 122 198 133L204 140V78Q204 66 192 66H64Q52 66 52 78Z"/><circle cx="162" cy="96" r="16" fill="#8453f5"/></g></svg>

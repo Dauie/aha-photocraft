@@ -52,22 +52,25 @@ pub(crate) fn open(app: &mut PhotocraftApp) -> DialogId {
     let mut fields = DialogFields::new();
     fields.set(REMOVE, FieldValue::Bool(remembered_remove(app.ctx())));
     params::open_param_unsaved(app, KEY, fields, Value::Null, |fields: &mut DialogFields| {
-        let rows = vec![
+        let mut rows = vec![
             Param::content_line("question", tl!("Make brush presets from the tool presets that can become one?")),
             Param::content_line(
                 "explanation",
                 tl!("A brush preset keeps everything such a tool preset keeps, and also shows a stroke preview and can be sorted into groups."),
             ),
-            Param::custom(LEARN_MORE, tl!("PhotoCraft tutorials"), |ui, _fields, cx| {
-                let shown = Link::new(tl!("PhotoCraft tutorials")).show(ui);
+            Param::new(REMOVE, tl!("Remove Tool Presets After Conversion"), ParamKind::bool(false)),
+        ];
+        if crate::links::COMMUNITY {
+            let link = Param::custom(LEARN_MORE, tl!("Original PhotoCraft tutorials"), |ui, _fields, cx| {
+                let shown = Link::new(tl!("Original PhotoCraft tutorials")).show(ui);
                 if clicked(&shown.response) {
                     cx.request_action(LEARN_MORE);
                 }
                 shown.response
             })
-            .full_width(),
-            Param::new(REMOVE, tl!("Remove Tool Presets After Conversion"), ParamKind::bool(false)),
-        ];
+            .full_width();
+            rows.insert(2, link);
+        }
         ParamDialog::command(KEY, tl!("Convert Tool Presets"), rows).values(Bind::bound(fields)).alt_resets(false)
     })
 }
@@ -94,7 +97,7 @@ pub(crate) fn run_ok(app: &mut PhotocraftApp, ctx: &egui::Context, result: Param
     let any = app.session.presets().tool_presets.iter().any(|t| photocraft_engine::presets::tools::converts_to_brush_preset(&t.tool));
     if !any {
         let alert = StandardPrompt::custom(tl!(photocraft_engine::presets::tools::NOTHING_TO_CONVERT).to_owned())
-            .title(tl!("PhotoCraft").to_owned())
+            .title(tl!("Aha Chroma").to_owned())
             .icon(IconId::new("info"))
             .button(PromptChoice::Proceed, tl!("OK").to_owned())
             .tag(NothingToConvert);
