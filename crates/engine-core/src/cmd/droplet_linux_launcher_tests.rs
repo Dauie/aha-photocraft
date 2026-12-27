@@ -34,8 +34,19 @@ fn create_droplet_writes_a_desktop_launcher_beside_the_droplet() {
     let shim = r["shim"].as_str().unwrap_or_else(|| panic!("the default writes a launcher: {r}"));
     assert!(shim.ends_with("/Rotate.desktop"), "{shim}");
     let text = std::fs::read_to_string(shim).unwrap();
+    assert_eq!(text.lines().next(), Some("# PhotoCraft droplet: runs the action on the files given (or dropped)."));
     assert!(text.lines().any(|line| line == "[Desktop Entry]") && text.lines().any(|line| line == "Type=Application"), "{text}");
     assert!(std::fs::metadata(shim).unwrap().permissions().mode() & 0o100 != 0, "executable, so a file manager starts it");
+}
+
+#[test]
+fn either_brand_of_desktop_launcher_is_protected_from_the_error_log() {
+    let (_tmp, dir) = tmp("legacy-marker");
+    let path = format!("{dir}/Rotate.desktop");
+    for brand in ["PhotoCraft", "Aha Chroma"] {
+        std::fs::write(&path, format!("# {brand} droplet: runs the action on the files given (or dropped).\n[Desktop Entry]\nType=Application\n")).unwrap();
+        assert!(is_a_launcher(&path), "must not overwrite the {brand} launcher with an error log");
+    }
 }
 
 #[test]
