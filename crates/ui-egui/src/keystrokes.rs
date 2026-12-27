@@ -383,9 +383,7 @@ impl Keystrokes {
         let release = |(key, physical_key)| Event::Key { key, physical_key, pressed: false, repeat: false, modifiers: *now };
         down.into_iter().map(release).collect()
     }
-}
 
-impl Keystrokes {
     /// Chroma's clipboard callback must deliver its event in this frame. Keep the queued prefix
     /// in front of the new input, without using the normal focus/typing pacing for this frame.
     pub fn hand_over_clipboard(&mut self, ctx: &egui::Context, raw: &mut RawInput) {
