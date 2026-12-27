@@ -133,6 +133,25 @@ fn other_read_errors_keep_their_reason_and_only_exact_leading_source_prefixes_ar
     }
 }
 
+/// The start of a HEIC photo: enough to be recognized, and without the optional decoder nothing more is read.
+fn heic() -> Vec<u8> {
+    let part = |name: &[u8], data: &[u8]| [&(data.len() as u32 + 8).to_be_bytes()[..], name, data].concat();
+    [part(b"ftyp", b"heic\0\0\0\0mif1heic"), part(b"mdat", &[0; 64])].concat()
+}
+
+#[test]
+fn a_heic_photo_is_refused_in_plain_words() {
+    let plain = "Aha Chroma can't open HEIC photos yet. Save the photo as JPEG or PNG, then open that file.";
+    let mut app = app_with(Some(Picked::Contents(vec![("IMG_0001.HEIC".into(), heic())])));
+    pick(&mut app);
+    assert_eq!(messages(&app), [format!("Couldn't open IMG_0001.HEIC: {plain}")]);
+    assert!(app.session.documents().is_empty());
+
+    let err = photocraft_io::import("IMG_0001.HEIC", &heic()).err().unwrap().to_string();
+    app.place_failed("IMG_0001.HEIC", &err);
+    assert_eq!(app.ui.status, format!("Couldn't place IMG_0001.HEIC: {plain}"));
+}
+
 #[test]
 fn several_failed_files_each_get_one_alert_and_valid_files_still_open() {
     let files = vec![("a.txt".into(), b"text".to_vec()), ("b.png".into(), png()), ("c.png".into(), b"text".to_vec()), ("d.png".into(), png())];

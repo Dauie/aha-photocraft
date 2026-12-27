@@ -233,6 +233,17 @@ pub fn display_name(path: &str) -> String {
     std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().to_string()).filter(|n| !n.is_empty()).unwrap_or_else(|| path.to_string())
 }
 
+/// `reason` for the reader of an alert: a build without the optional HEIC/HEIF decoder says so in plain words, and what
+/// to do. Every other reason stays as it is.
+fn plain_reason(reason: &str) -> &str {
+    // The image codecs' own text for it.
+    if reason.ends_with("HEIC/HEIF support isn't included in this build") {
+        tl!("Aha Chroma can't open HEIC photos yet. Save the photo as JPEG or PNG, then open that file.")
+    } else {
+        reason
+    }
+}
+
 // Named PSD/PSB/templates deliberately keep the PSD parser's errors for direct callers. Only
 // its missing file-header signature means unrecognized content; damaged internal signatures
 // (8BIM, etc.) and a recognized 8BPS file's other parse errors must retain their reasons.
@@ -513,7 +524,7 @@ impl PhotocraftApp {
             crate::i18n::fmt(tl!("Could not open \"{name}\" because Aha Chroma does not recognize this type of file."), &[("name", &name)])
         } else {
             let template = "Couldn't open {name}: {error}";
-            crate::i18n::fmt(tl!(template), &[("name", &name), ("error", reason)])
+            crate::i18n::fmt(tl!(template), &[("name", &name), ("error", plain_reason(reason))])
         }
     }
 
@@ -555,7 +566,7 @@ impl PhotocraftApp {
 
     /// Show "Couldn't place <name>: <error>" as an error (status bar + notice).
     pub fn place_failed(&mut self, name: &str, err: &str) {
-        self.failed(crate::i18n::fmt(tl!("Couldn't place {name}: {error}"), &[("name", name), ("error", err)]));
+        self.failed(crate::i18n::fmt(tl!("Couldn't place {name}: {error}"), &[("name", name), ("error", plain_reason(err))]));
     }
 
     /// Log `msg` and show it as an error (status bar + notice).
