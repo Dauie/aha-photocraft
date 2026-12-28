@@ -79,7 +79,8 @@ fn a_primary_release_waits_for_a_field_but_does_not_require_one() {
 
         let letters = typed("azx", true).concat();
         raw = letters.clone();
-        assert!(split(&mut keys, &mut raw, before, false, 1));
+        // Cells can take direct typing; a handoff to another field reports Keys until it has focus.
+        assert!(split(&mut keys, &mut raw, Place::Keys, false, 1));
         assert!(raw.is_empty(), "the release starts the bounded wait");
         if !field_appears {
             assert!(split(&mut keys, &mut raw, Place::Keys, false, 2));
