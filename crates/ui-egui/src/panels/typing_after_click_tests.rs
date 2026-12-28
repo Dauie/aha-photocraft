@@ -70,6 +70,7 @@ fn fast_typing_click_and_first_letters_into_canvas_type_tool() {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum TypeGesture {
     Click,
+    LongClick,
     HeldPaintDrag,
     PaintedDrag,
 }
@@ -88,8 +89,9 @@ fn browser_ordered_type_first_letters(gesture: TypeGesture) {
     w.input_mut().events.push(down);
     w.step();
     assert!(w.state().ui.text_edit.is_none(), "a blank-canvas press alone does not create the Type layer");
+    let boxed = matches!(gesture, TypeGesture::HeldPaintDrag | TypeGesture::PaintedDrag);
     let mut release_at = at;
-    if gesture != TypeGesture::Click {
+    if boxed {
         let delta = egui::vec2(96.0, 72.0);
         release_at += delta;
         for pos in [at + delta * 0.5, release_at] {
@@ -98,11 +100,13 @@ fn browser_ordered_type_first_letters(gesture: TypeGesture) {
                 w.step();
             }
         }
-        if gesture == TypeGesture::PaintedDrag {
-            w.run_steps(3);
-            assert!(w.state().ui.text_edit.is_none(), "a held drag does not create the Type layer before release");
-        }
     }
+    match gesture {
+        TypeGesture::LongClick => w.run_steps(6),
+        TypeGesture::PaintedDrag => w.run_steps(3),
+        TypeGesture::Click | TypeGesture::HeldPaintDrag => (),
+    }
+    assert!(w.state().ui.text_edit.is_none(), "{gesture:?}: the held button does not create a Type layer");
     let [_, up] = click(release_at);
     w.input_mut().events.push(up);
     w.step();
@@ -120,13 +124,17 @@ fn browser_ordered_type_first_letters(gesture: TypeGesture) {
         LayerContent::Text(text) => Some((text.text.as_str(), matches!(text.shape, photocraft_doc::text::TextShape::Box { .. }))),
         _ => None,
     }).collect();
-    let boxed = gesture != TypeGesture::Click;
     assert_eq!((tool, layers.as_slice()), (Tool::Type, &[("azx", boxed)][..]), "{gesture:?}: first letters after separate browser press and release passes");
 }
 
 #[test]
 fn browser_ordered_type_click_keeps_the_first_letters() {
     browser_ordered_type_first_letters(TypeGesture::Click);
+}
+
+#[test]
+fn browser_ordered_type_long_click_keeps_the_first_letters() {
+    browser_ordered_type_first_letters(TypeGesture::LongClick);
 }
 
 #[test]
