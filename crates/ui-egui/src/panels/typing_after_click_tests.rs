@@ -77,7 +77,7 @@ enum TypeGesture {
 
 /// eframe web runs the button press and release synchronously in separate passes. With paint
 /// held, moves queue with the release. Canvas letters arrive as Text, physical down, then up.
-fn browser_ordered_type_first_letters(gesture: TypeGesture) {
+fn browser_ordered_type_first_letters(gesture: TypeGesture, slow: bool) {
     let mut w = window_with_step(Some(1.0 / 60.0));
     w.state_mut().ui.tool = Tool::Type;
     w.run_steps(3);
@@ -110,7 +110,19 @@ fn browser_ordered_type_first_letters(gesture: TypeGesture) {
     let [_, up] = click(release_at);
     w.input_mut().events.push(up);
     w.step();
-    assert!(w.state().ui.text_edit.is_some(), "{gesture:?}: release opens the Type edit");
+    // With move and up in one pass, the press machine first owes DragStart.
+    // Its semantic Release opens the Type edit in the following pass.
+    assert_eq!(w.state().ui.text_edit.is_some(), gesture != TypeGesture::HeldPaintDrag, "{gesture:?}: only a still-owed DragStart defers the edit past physical up");
+    if slow {
+        let ready = |w: &Window| w.state().ui.text_edit.is_some() && w.query_all_by_role(Role::MultilineTextInput).any(|node| node.is_focused());
+        for _ in 0..6 {
+            if ready(&w) {
+                break;
+            }
+            w.step();
+        }
+        assert!(ready(&w), "slow control: the held-paint drag opened the Type editor and it has keyboard focus");
+    }
     w.input_mut().events.extend([(Key::A, "a"), (Key::Z, "z"), (Key::X, "x")].into_iter().flat_map(|(key, text)| {
         let [down, payload, up] = letter(key, text);
         [payload, down, up]
@@ -129,22 +141,27 @@ fn browser_ordered_type_first_letters(gesture: TypeGesture) {
 
 #[test]
 fn browser_ordered_type_click_keeps_the_first_letters() {
-    browser_ordered_type_first_letters(TypeGesture::Click);
+    browser_ordered_type_first_letters(TypeGesture::Click, false);
 }
 
 #[test]
 fn browser_ordered_type_long_click_keeps_the_first_letters() {
-    browser_ordered_type_first_letters(TypeGesture::LongClick);
+    browser_ordered_type_first_letters(TypeGesture::LongClick, false);
 }
 
 #[test]
 fn browser_ordered_type_held_paint_box_drag_keeps_the_first_letters() {
-    browser_ordered_type_first_letters(TypeGesture::HeldPaintDrag);
+    browser_ordered_type_first_letters(TypeGesture::HeldPaintDrag, false);
+}
+
+#[test]
+fn browser_ordered_type_held_paint_box_drag_slow_control() {
+    browser_ordered_type_first_letters(TypeGesture::HeldPaintDrag, true);
 }
 
 #[test]
 fn browser_ordered_type_painted_box_drag_keeps_the_first_letters() {
-    browser_ordered_type_first_letters(TypeGesture::PaintedDrag);
+    browser_ordered_type_first_letters(TypeGesture::PaintedDrag, false);
 }
 
 /// The painted text is the double-click target; a point elsewhere on the row need not rename.
