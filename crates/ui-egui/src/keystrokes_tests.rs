@@ -69,17 +69,17 @@ fn click() -> Vec<Event> {
 
 #[test]
 fn a_primary_release_waits_for_a_field_but_does_not_require_one() {
-    for field_appears in [true, false] {
+    for (before, field_appears) in [(Place::Keys, true), (Place::Cells, true), (Place::Keys, false)] {
         let mut keys = Keystrokes::default();
         // A fresh queue represents a drag after all of the press's pacing has expired.
         let release = click().pop().unwrap();
         let mut raw = vec![release.clone()];
-        assert!(!split(&mut keys, &mut raw, Place::Keys, false, 0));
+        assert!(!split(&mut keys, &mut raw, before, false, 0));
         assert_eq!(raw, [release]);
 
         let letters = typed("azx", true).concat();
         raw = letters.clone();
-        assert!(split(&mut keys, &mut raw, Place::Keys, false, 1));
+        assert!(split(&mut keys, &mut raw, before, false, 1));
         assert!(raw.is_empty(), "the release starts the bounded wait");
         if !field_appears {
             assert!(split(&mut keys, &mut raw, Place::Keys, false, 2));

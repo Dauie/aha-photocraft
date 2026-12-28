@@ -292,11 +292,12 @@ impl Keystrokes {
             }
         }
         let delivered = &waiting[..count];
-        // Canvas Type can open on release, after painted drag passes have spent the press's wait.
+        // An editor can open on release, after drag passes have spent the press's wait.
         // Renew that bounded wait without making release a split point or overriding another step.
-        let released = || place == Place::Keys && delivered.iter().any(|event| {
-            matches!(event, Event::PointerButton { button: egui::PointerButton::Primary, pressed: false, .. })
-        });
+        let released = || {
+            !matches!(place, Place::Field | Place::Entry)
+                && delivered.iter().any(|event| matches!(event, Event::PointerButton { button: egui::PointerButton::Primary, pressed: false, .. }))
+        };
         let last_step = last.and_then(|at| step(&waiting[at])).or_else(|| released().then_some(Step::Click));
         match last_step {
             Some(last_step) => {
