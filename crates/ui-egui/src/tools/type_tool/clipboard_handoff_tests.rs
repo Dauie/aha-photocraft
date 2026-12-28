@@ -96,16 +96,22 @@ fn type_clipboard_copy_stays_live_and_follows_waiting_letters_in_order() {
     w.step();
     clipboard.writing.set(false);
     w.ctx.input(|i| {
-        assert_eq!(i.raw.events, [waiting.as_slice(), copy.as_slice()].concat());
+        // Craft's runtime/keys/input.rs takes Cmd+A and Copy as editor intents before egui stores raw input.
+        assert_eq!(i.raw.events, [waiting.as_slice(), &copy[..1], &copy[4..]].concat());
         assert_eq!(i.raw.latin_layout_chars, [(Key::B, 'b'), (Key::A, 'a')]);
         assert_eq!(i.modifiers, Modifiers::NONE);
     });
-    w.run_steps(4);
-    assert_eq!(clipboard.written.borrow().as_slice(), ["Hib"], "one rich copy, with the waiting letter inserted first");
-    assert_eq!(text_of(w.state(), source).text, "Hib", "no late replay of the letter");
+    assert_eq!(clipboard.written.borrow().as_slice(), ["Hib"], "one live rich copy, with the waiting letter inserted first");
+    assert_eq!(text_of(w.state(), source).text, "Hib");
+    let edit = w.state().ui.text_edit.as_ref().expect("Select All stayed in the Type editor");
+    assert_eq!((edit.anchor, edit.caret), (0, 3), "Select All included the inserted letter");
     let clip = w.state().ui.styled_text_clipboard.as_ref().expect("the Type editor kept the rich copy");
     assert_eq!(clip.text, "Hib");
     assert!(clip.runs.first().is_some_and(|(_, style)| style.underline));
+
+    w.run_steps(4);
+    assert_eq!(text_of(w.state(), source).text, "Hib", "no late replay of the letter");
+    assert_eq!(clipboard.written.borrow().as_slice(), ["Hib"], "still exactly one copy");
 }
 
 #[test]
