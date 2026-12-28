@@ -15,6 +15,7 @@ type Window = Harness<'static, Box<PhotocraftApp>>;
 #[derive(Default)]
 struct ClipboardFrame {
     writing: Cell<bool>,
+    copy_attempts: Cell<usize>,
     written: RefCell<Vec<String>>,
     paste_owned: Cell<Option<bool>>,
     pastes_taken: Cell<usize>,
@@ -24,6 +25,7 @@ struct Clipboard(Rc<ClipboardFrame>);
 
 impl TypeClipboard for Clipboard {
     fn copy(&mut self, text: &str) -> bool {
+        self.0.copy_attempts.set(self.0.copy_attempts.get() + 1);
         if !self.0.writing.get() {
             return false;
         }
@@ -101,17 +103,23 @@ fn type_clipboard_copy_stays_live_and_follows_waiting_letters_in_order() {
         assert_eq!(i.raw.latin_layout_chars, [(Key::B, 'b'), (Key::A, 'a')]);
         assert_eq!(i.modifiers, Modifiers::NONE);
     });
+    assert_eq!(clipboard.copy_attempts.get(), 1, "one copy attempt in the live pass");
     assert_eq!(clipboard.written.borrow().as_slice(), ["Hib"], "one live rich copy, with the waiting letter inserted first");
     assert_eq!(text_of(w.state(), source).text, "Hib");
     let edit = w.state().ui.text_edit.as_ref().expect("Select All stayed in the Type editor");
     assert_eq!((edit.anchor, edit.caret), (0, 3), "Select All included the inserted letter");
-    let clip = w.state().ui.styled_text_clipboard.as_ref().expect("the Type editor kept the rich copy");
-    assert_eq!(clip.text, "Hib");
-    assert!(clip.runs.first().is_some_and(|(_, style)| style.underline));
+    let assert_rich = |w: &Window| {
+        let clip = w.state().ui.styled_text_clipboard.as_ref().expect("the Type editor kept the rich copy");
+        assert_eq!(clip.text, "Hib");
+        assert!(clip.runs.first().is_some_and(|(_, style)| style.underline));
+    };
+    assert_rich(&w);
 
     w.run_steps(4);
     assert_eq!(text_of(w.state(), source).text, "Hib", "no late replay of the letter");
+    assert_eq!(clipboard.copy_attempts.get(), 1, "no late copy attempt after the live pass");
     assert_eq!(clipboard.written.borrow().as_slice(), ["Hib"], "still exactly one copy");
+    assert_rich(&w);
 }
 
 #[test]
