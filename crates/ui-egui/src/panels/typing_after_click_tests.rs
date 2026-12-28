@@ -67,10 +67,16 @@ fn fast_typing_click_and_first_letters_into_canvas_type_tool() {
     canvas_type_first_letters(true);
 }
 
-/// eframe web runs the button press and release synchronously in separate passes. Its canvas
-/// emits each printable key's Text before the physical key-down, then the key-up.
-#[test]
-fn browser_ordered_type_click_keeps_the_first_letters() {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TypeGesture {
+    Click,
+    HeldPaintDrag,
+    PaintedDrag,
+}
+
+/// eframe web runs the button press and release synchronously in separate passes. With paint
+/// held, moves queue with the release. Canvas letters arrive as Text, physical down, then up.
+fn browser_ordered_type_first_letters(gesture: TypeGesture) {
     let mut w = window_with_step(Some(1.0 / 60.0));
     w.state_mut().ui.tool = Tool::Type;
     w.run_steps(3);
@@ -78,40 +84,59 @@ fn browser_ordered_type_click_keeps_the_first_letters() {
     w.event(Event::PointerMoved(at));
     w.step();
     assert!(w.state().ui.text_edit.is_none());
-    let trace = egui::Id::new("chroma-type-input-trace");
-    w.ctx.data_mut(|d| d.insert_temp(trace, true));
-    let step = |w: &mut Window, pass: &str| {
-        w.step();
-        let events = w.ctx.data(|d| d.get_temp::<Vec<Event>>(trace)).expect("the app traced this input pass");
-        let app = w.state();
-        let focus = craft::ui::runtime::focus::focused_rec(&w.ctx);
-        eprintln!(
-            "{pass}: handed={events:?}, tool={:?}, text_edit={}, runtime_focus={focus:?}, egui_focus={:?}",
-            app.ui.tool, app.ui.text_edit.is_some(), w.ctx.memory(|m| m.focused()),
-        );
-    };
-    let [down, up] = click(at);
+    let [down, _] = click(at);
     w.input_mut().events.push(down);
-    step(&mut w, "press");
+    w.step();
     assert!(w.state().ui.text_edit.is_none(), "a blank-canvas press alone does not create the Type layer");
+    let mut release_at = at;
+    if gesture != TypeGesture::Click {
+        let delta = egui::vec2(96.0, 72.0);
+        release_at += delta;
+        for pos in [at + delta * 0.5, release_at] {
+            w.input_mut().events.push(Event::PointerMoved(pos));
+            if gesture == TypeGesture::PaintedDrag {
+                w.step();
+            }
+        }
+        if gesture == TypeGesture::PaintedDrag {
+            w.run_steps(3);
+            assert!(w.state().ui.text_edit.is_none(), "a held drag does not create the Type layer before release");
+        }
+    }
+    let [_, up] = click(release_at);
     w.input_mut().events.push(up);
-    step(&mut w, "release");
+    w.step();
+    assert!(w.state().ui.text_edit.is_some(), "{gesture:?}: release opens the Type edit");
     w.input_mut().events.extend([(Key::A, "a"), (Key::Z, "z"), (Key::X, "x")].into_iter().flat_map(|(key, text)| {
         let [down, payload, up] = letter(key, text);
         [payload, down, up]
     }));
-    step(&mut w, "letters");
-    for _ in 0..6 {
-        step(&mut w, "settle");
-    }
+    w.step();
+    w.run_steps(6);
     let tool = w.state().ui.tool;
     crate::shortcut_dispatch::tests::tap(&mut w, Key::Enter, Modifiers::COMMAND);
     let doc = &w.state().session.active().unwrap().doc;
-    let layers: Vec<&str> = doc.layers.iter().filter_map(|layer| match &layer.content {
-        LayerContent::Text(text) => Some(text.text.as_str()),
+    let layers: Vec<_> = doc.layers.iter().filter_map(|layer| match &layer.content {
+        LayerContent::Text(text) => Some((text.text.as_str(), matches!(text.shape, photocraft_doc::text::TextShape::Box { .. }))),
         _ => None,
     }).collect();
-    assert_eq!((tool, layers.as_slice()), (Tool::Type, &["azx"][..]), "first letters after separate browser press and release passes");
+    let boxed = gesture != TypeGesture::Click;
+    assert_eq!((tool, layers.as_slice()), (Tool::Type, &[("azx", boxed)][..]), "{gesture:?}: first letters after separate browser press and release passes");
+}
+
+#[test]
+fn browser_ordered_type_click_keeps_the_first_letters() {
+    browser_ordered_type_first_letters(TypeGesture::Click);
+}
+
+#[test]
+fn browser_ordered_type_held_paint_box_drag_keeps_the_first_letters() {
+    browser_ordered_type_first_letters(TypeGesture::HeldPaintDrag);
+}
+
+#[test]
+fn browser_ordered_type_painted_box_drag_keeps_the_first_letters() {
+    browser_ordered_type_first_letters(TypeGesture::PaintedDrag);
 }
 
 /// The painted text is the double-click target; a point elsewhere on the row need not rename.
