@@ -67,6 +67,31 @@ fn click() -> Vec<Event> {
     vec![Event::PointerMoved(pos), button(true), button(false)]
 }
 
+#[test]
+fn a_primary_release_waits_for_a_field_but_does_not_require_one() {
+    for field_appears in [true, false] {
+        let mut keys = Keystrokes::default();
+        // A fresh queue represents a drag after all of the press's pacing has expired.
+        let release = click().pop().unwrap();
+        let mut raw = vec![release.clone()];
+        assert!(!split(&mut keys, &mut raw, Place::Keys, false, 0));
+        assert_eq!(raw, [release]);
+
+        let letters = typed("azx", true).concat();
+        raw = letters.clone();
+        assert!(split(&mut keys, &mut raw, Place::Keys, false, 1));
+        assert!(raw.is_empty(), "the release starts the bounded wait");
+        if !field_appears {
+            assert!(split(&mut keys, &mut raw, Place::Keys, false, 2));
+            assert!(raw.is_empty());
+            assert!(keys.pacing.is_none());
+        }
+        let (place, pass) = if field_appears { (Place::Field, 2) } else { (Place::Keys, 3) };
+        assert!(!split(&mut keys, &mut raw, place, field_appears, pass));
+        assert_eq!(raw, letters, "the queue stays FIFO whether or not the field took focus");
+    }
+}
+
 /// A repeatable generator, with no extra dependencies and a finite workload in every test.
 struct Seed(u64);
 
