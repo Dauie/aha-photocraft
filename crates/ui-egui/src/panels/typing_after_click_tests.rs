@@ -50,10 +50,14 @@ fn canvas_type_first_letters(batched: bool) {
     assert!(tools.iter().all(|&tool| tool == Tool::Type), "the letters do not act as tool shortcuts: {tools:?}");
     crate::shortcut_dispatch::tests::tap(&mut w, Key::Enter, Modifiers::COMMAND);
     let doc = &w.state().session.active().unwrap().doc;
-    let layers: Vec<&str> = doc.layers.iter().filter_map(|l| match &l.content {
-        LayerContent::Text(t) => Some(t.text.as_str()),
-        _ => None,
-    }).collect();
+    let layers: Vec<&str> = doc
+        .layers
+        .iter()
+        .filter_map(|l| match &l.content {
+            LayerContent::Text(t) => Some(t.text.as_str()),
+            _ => None,
+        })
+        .collect();
     assert_eq!(layers, ["azx"], "batched={batched}: all first letters were committed to the Type layer");
 }
 
@@ -112,7 +116,11 @@ fn browser_ordered_type_first_letters(gesture: TypeGesture, slow: bool) {
     w.step();
     // With move and up in one pass, the press machine first owes DragStart.
     // Its semantic Release opens the Type edit in the following pass.
-    assert_eq!(w.state().ui.text_edit.is_some(), gesture != TypeGesture::HeldPaintDrag, "{gesture:?}: only a still-owed DragStart defers the edit past physical up");
+    assert_eq!(
+        w.state().ui.text_edit.is_some(),
+        gesture != TypeGesture::HeldPaintDrag,
+        "{gesture:?}: only a still-owed DragStart defers the edit past physical up"
+    );
     if slow {
         let ready = |w: &Window| w.state().ui.text_edit.is_some() && w.query_all_by_role(Role::MultilineTextInput).any(|node| node.is_focused());
         for _ in 0..6 {
@@ -132,10 +140,14 @@ fn browser_ordered_type_first_letters(gesture: TypeGesture, slow: bool) {
     let tool = w.state().ui.tool;
     crate::shortcut_dispatch::tests::tap(&mut w, Key::Enter, Modifiers::COMMAND);
     let doc = &w.state().session.active().unwrap().doc;
-    let layers: Vec<_> = doc.layers.iter().filter_map(|layer| match &layer.content {
-        LayerContent::Text(text) => Some((text.text.as_str(), matches!(text.shape, photocraft_doc::text::TextShape::Box { .. }))),
-        _ => None,
-    }).collect();
+    let layers: Vec<_> = doc
+        .layers
+        .iter()
+        .filter_map(|layer| match &layer.content {
+            LayerContent::Text(text) => Some((text.text.as_str(), matches!(text.shape, photocraft_doc::text::TextShape::Box { .. }))),
+            _ => None,
+        })
+        .collect();
     assert_eq!((tool, layers.as_slice()), (Tool::Type, &[("azx", boxed)][..]), "{gesture:?}: first letters after separate browser press and release passes");
 }
 

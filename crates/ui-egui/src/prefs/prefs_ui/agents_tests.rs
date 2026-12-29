@@ -62,8 +62,7 @@ fn saved_agent_preferences_do_not_start_the_link_or_install_a_policy() {
     assert_link_off(&app);
     assert!(asked.lock().unwrap().is_empty());
 
-    app.run("prefs.set", json!({"values": {"integrations.controlPort": 7878, "integrations.connectAgents": true, "integrations.readRoot": "/work"}}))
-        .unwrap();
+    app.run("prefs.set", json!({"values": {"integrations.controlPort": 7878, "integrations.connectAgents": true, "integrations.readRoot": "/work"}})).unwrap();
     tick(&mut app, &ctx);
     let integrations = &app.session.prefs().integrations;
     assert!(integrations.connect_agents);

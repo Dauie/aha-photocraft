@@ -42,17 +42,14 @@ impl TypeClipboard for Clipboard {
 fn window() -> (Window, Rc<ClipboardFrame>) {
     let clipboard = Rc::new(ClipboardFrame::default());
     let host = clipboard.clone();
-    let w = Harness::builder()
-        .with_size(egui::vec2(1440.0, 900.0))
-        .with_step_dt(1.0 / 60.0)
-        .build_eframe(move |cc| {
-            PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
-            let services = Services { type_clipboard: Some(Box::new(Clipboard(host))), ..Services::default() };
-            let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), services);
-            app.background_jobs = false;
-            app.run("file.new", json!({"width": 400, "height": 200})).unwrap();
-            app
-        });
+    let w = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).with_step_dt(1.0 / 60.0).build_eframe(move |cc| {
+        PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
+        let services = Services { type_clipboard: Some(Box::new(Clipboard(host))), ..Services::default() };
+        let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), services);
+        app.background_jobs = false;
+        app.run("file.new", json!({"width": 400, "height": 200})).unwrap();
+        app
+    });
     (w, clipboard)
 }
 

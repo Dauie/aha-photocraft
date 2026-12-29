@@ -102,8 +102,7 @@ fn about_info_for(identity: crate::os_window::LaunchIdentity, version: String, c
         version,
     );
     let info = if crate::links::COMMUNITY { info.community(AboutLink::new(tl!("Original project on Discord"), crate::links::DISCORD)) } else { info };
-    info.links(links)
-        .built_with("egui · wgpu · photocraft-engine")
+    info.links(links).built_with("egui · wgpu · photocraft-engine")
 }
 
 fn nightly_about_version(version: &str, commit: Option<&str>) -> String {
