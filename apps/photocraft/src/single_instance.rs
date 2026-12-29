@@ -385,7 +385,7 @@ pub fn claim_in(dir: &Path, paths: &[String], timing: Timing, transport: &Transp
             }
         }
         if Instant::now() >= deadline {
-            return Launch::Standalone(format!("the running PhotoCraft didn't take the files ({last})"));
+            return Launch::Standalone(format!("the running Aha Chroma didn't take the files ({last})"));
         }
         std::thread::sleep(Duration::from_millis(100));
     }
@@ -717,7 +717,7 @@ fn send(contact: &Contact, paths: &[String], deadline: Instant) -> Result<(), Se
         // any paths until it confirms it is handling this connection.
         write_message(&mut stream, &json!({"token": contact.token, "prepare_open": true}), deadline).map_err(retry)?;
         if read_flag(&stream, deadline, "ready") != Some(true) {
-            return Err(SendError::Retry("the running PhotoCraft was not ready for the file request".into()));
+            return Err(SendError::Retry("the running Aha Chroma was not ready for the file request".into()));
         }
     }
     // The primary must answer before our deadline, so it waits a little less than we do.
@@ -733,8 +733,8 @@ fn send(contact: &Contact, paths: &[String], deadline: Instant) -> Result<(), Se
     write_message(&mut stream, &request, deadline).map_err(|error| unresolved(error.to_string()))?;
     match read_flag(&stream, deadline, "ok") {
         Some(true) => Ok(()),
-        Some(false) => Err(SendError::Retry("the running PhotoCraft did not take the files".into())),
-        None => Err(unresolved("the running PhotoCraft did not return a file-open receipt".into())),
+        Some(false) => Err(SendError::Retry("the running Aha Chroma did not take the files".into())),
+        None => Err(unresolved("the running Aha Chroma did not return a file-open receipt".into())),
     }
 }
 

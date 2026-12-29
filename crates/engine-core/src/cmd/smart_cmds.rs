@@ -108,7 +108,7 @@ fn vector_refusal(file_name: &str, bytes: &[u8]) -> Option<EngineError> {
         || matches!(file_name.rsplit('.').next().unwrap_or("").to_ascii_lowercase().as_str(), "ai" | "pdf" | "eps");
     vector.then(|| {
         other(format!(
-            "can't read smart object contents \"{file_name}\": PhotoCraft doesn't open AI, PDF or EPS artwork; update the vector with layer.smartObjects.updateVectorSource, or replace the contents with an SVG, PNG, PSD or .pcraft file"
+            "can't read smart object contents \"{file_name}\": Aha Chroma doesn't open AI, PDF or EPS artwork; update the vector with layer.smartObjects.updateVectorSource, or replace the contents with an SVG, PNG, PSD or .pcraft file"
         ))
     })
 }

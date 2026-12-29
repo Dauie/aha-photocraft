@@ -45,7 +45,7 @@ fn memory_id(app: &PhotocraftApp) -> DialogId {
 }
 
 fn expected(name: &str) -> String {
-    format!("Could not open \"{name}\" because PhotoCraft does not recognize this type of file.")
+    format!("Could not open \"{name}\" because Aha Chroma does not recognize this type of file.")
 }
 
 fn png() -> Vec<u8> {
@@ -131,6 +131,26 @@ fn other_read_errors_keep_their_reason_and_only_exact_leading_source_prefixes_ar
         assert_eq!(messages(&app), [format!("Couldn't open missing.png: {reason}")]);
         assert!(app.ui.notices.is_empty());
     }
+}
+
+/// What a build without the optional HEIC decoder, such as the web edition, answers (`heif_unsupported.rs` of the io
+/// package checks it there). The answer is given here, so that this test also holds in a build with the decoder.
+#[test]
+fn a_heic_photo_is_refused_in_plain_words() {
+    const NO_DECODER: &str = "HEIC/HEIF support isn't included in this build";
+    let plain = "Aha Chroma can't open HEIC photos yet. Save the photo as JPEG or PNG, then open that file.";
+    let services = Services {
+        files: Some(Arc::new(ScriptedFiles::answering(vec![Picked::Contents(vec![("IMG_0001.HEIC".into(), b"photo".to_vec())])]))),
+        import: Some(Box::new(|name, _, _| Err(format!("{name}: {NO_DECODER}")))),
+        ..Default::default()
+    };
+    let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
+    pick(&mut app);
+    assert_eq!(messages(&app), [format!("Couldn't open IMG_0001.HEIC: {plain}")]);
+    assert!(app.session.documents().is_empty());
+
+    app.place_failed("IMG_0001.HEIC", NO_DECODER);
+    assert_eq!(app.ui.status, format!("Couldn't place IMG_0001.HEIC: {plain}"));
 }
 
 #[test]

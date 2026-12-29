@@ -7,6 +7,9 @@ use crate::{PhotocraftApp, Services};
 
 use super::super::host::LayerHost;
 
+#[path = "clipboard_handoff_tests.rs"]
+mod clipboard_handoff_tests;
+
 fn app() -> Box<PhotocraftApp> {
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), Services::default());
     app.run("file.new", json!({"width": 400, "height": 200})).unwrap();

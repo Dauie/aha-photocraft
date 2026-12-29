@@ -35,6 +35,7 @@ next to them.
 | `assets/dict/de_DE-morphy-1.2.4.txt.gz` | German morphology word list for Check Spelling (german-pos-dict 1.2.4; complete distinct surface forms, with lemma-first suggestion priority) | Daniel Naber and contributors; Morphy (Wolfgang Lezius), korrekturen.de and LanguageTool contributors | [german-pos-dict](https://github.com/languagetool-org/german-pos-dict/tree/a0d7adc94c13c0532e087b839159452663f7ea93); exported to priority-TAB-literal-form TSV, retaining historical spellings | CC-BY-SA-4.0, [`assets/dict/LICENSE-DE-MORPHY.txt`](assets/dict/LICENSE-DE-MORPHY.txt), including source and transformation notice |
 | `assets/app-icon/` (all files) | PhotoCraft app icon (nine-tailed kitsune) | The project owner (drawn in ArtCraft, vectorised) | Original work, see [`assets/app-icon/README.md`](assets/app-icon/README.md) | MIT OR Apache-2.0, [`assets/app-icon/LICENSE.txt`](assets/app-icon/LICENSE.txt) |
 | `assets/app-icon/photocraft-nightly.png`, `photocraft-nightly-1024.png`, `photocraft-nightly.ico`, `photocraft-nightly.icns` | PhotoCraft nightly deep-background derivatives | @skylartaylor | Original project-owned256 and padded1024 masters at the revision and hashes in [`nightly-provenance.json`](assets/app-icon/nightly-provenance.json); code-generated background-contribution change only, preserving foreground/alpha; no badge or crescent | MIT OR Apache-2.0, [`assets/app-icon/LICENSE.txt`](assets/app-icon/LICENSE.txt) |
+| `crates/io/src/svg/testdata/rounded-square-clip.svg` | PhotoCraft app icon (nine-tailed kitsune), unchanged, kept only as the sample drawing of an SVG import test; not part of any build of this edition | The project owner of PhotoCraft (drawn in ArtCraft, vectorised) | `assets/app-icon/photocraft.svg` of PhotoCraft at `16266c6d` | MIT OR Apache-2.0, [`assets/app-icon/LICENSE.txt`](assets/app-icon/LICENSE.txt) |
 | `packaging/nightly-archive-tests.py` (runtime-generated temporary files) | Synthetic flat-archive inventory and exclusive-output fixtures; regular-file payloads, not real image/executable validity | @skylartaylor | Original test-generated strings/files and symlinks from the committed script; no external media or user documents | MIT OR Apache-2.0 |
 | `packaging/macos/dmg/` (all files) | PhotoCraft DMG window background and layout | @XusBadia, from the PhotoCraft app icon | Original work, see [`packaging/macos/dmg/README.md`](packaging/macos/dmg/README.md) | MIT OR Apache-2.0, like the code |
 | `crates/ui-egui/src/dialogs/adjust_editors/black_white_presets.rs` | Built-in Black & White tonal and filter mixes | PhotoCraft contributors (@Bobderto) | Original weights chosen to produce the named tonal and color-filter effects, from [PhotoCraft `2b1afe637`](https://github.com/storytold/photocraft/commit/2b1afe637cabe3eba622c8edd3e92b279aa8dfe4) | MIT OR Apache-2.0 |
@@ -177,3 +178,50 @@ Windows nightly signing-policy tests generate dummy environment values, signatur
 | `sysinfo` 0.39.6 (unmodified dependency) | [sysinfo 0.39.6](https://crates.io/crates/sysinfo/0.39.6), [upstream](https://github.com/GuillaumeGomez/sysinfo) | MIT; package licence files checked, copyright notices in `NOTICE` |
 
 The Inner Glow anti-aliasing tests (`crates/compose/src/effects/inner_glow_anti_alias_tests.rs` and the GPU parity test) use original quadrilateral coverage and synthetic contours generated in code for PhotoCraft, MIT OR Apache-2.0. No files or samples came from external applications.
+
+## Aha Chroma — channel artwork and provenance
+
+The following entries supersede descriptions of the corresponding upstream art and
+its generation above. Earlier credits apply to the original revisions, not the replacement
+bytes. Historical upstream authors and rights are retained. The Aha wordmarks use outlined
+Inter. See `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`. No trademark rights are granted.
+
+| Path | Title | Author | Source | Licence |
+|---|---|---|---|---|
+| `assets/app-icon/hicolor/128x128/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/128x128/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/16x16/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/16x16/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/24x24/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/24x24/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/256x256/apps/com.ahaos.studio.chroma.nightly.png` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/256x256/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/32x32/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/32x32/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/48x48/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/48x48/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/512x512/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/512x512/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/64x64/apps/com.ahaos.studio.chroma.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/scalable/apps/ai.storyteller.photocraft.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/scalable/apps/com.ahaos.studio.chroma.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/nightly-provenance.json` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-1024.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-nightly-1024.png` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-nightly.icns` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-nightly.ico` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-nightly.png` | Aha Chroma Nightly | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft-small.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft.icns` | Aha Chroma | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft.ico` | Aha Chroma | Aha Studio contributors | Channel derivative of approved Aha RGBA exports | MIT OR Apache-2.0 |
+| `assets/app-icon/photocraft.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-logo-white.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-logo-white.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-logo.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-logo.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-mark-black.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-mark-black.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-mark.png` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |
+| `docs/brand/aha-chroma-mark.svg` | Aha Chroma | Aha Studio contributors | Original Aha artwork | MIT OR Apache-2.0 |

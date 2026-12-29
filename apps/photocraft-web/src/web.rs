@@ -53,6 +53,10 @@ struct ServedFonts {
 type Served = Arc<Mutex<ServedFonts>>;
 
 pub fn start() {
+    if !crate::aha_handoff::accepts_page() {
+        crate::aha_handoff::started(false);
+        return;
+    }
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
     wasm_bindgen_futures::spawn_local(async {
         let Some(document) = web_sys::window().and_then(|w| w.document()) else {
@@ -154,10 +158,11 @@ pub fn start() {
                 }),
             )
             .await;
+        crate::aha_handoff::started(result.is_ok());
         if let Some(el) = document.get_element_by_id("photocraft_loading") {
             match result {
                 Ok(()) => el.remove(),
-                Err(e) => el.set_inner_html(&format!("<p>PhotoCraft failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>")),
+                Err(e) => el.set_inner_html(&format!("<p>Aha Chroma failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>")),
             }
         }
     });
@@ -642,6 +647,7 @@ impl eframe::App for WebShell {
         }
         self.app.ui_frame(ui, frame);
         self.save_presets(ui.ctx());
+        crate::aha_handoff::after_editor(ui);
     }
 }
 

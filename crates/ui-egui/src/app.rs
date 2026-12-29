@@ -201,6 +201,7 @@ impl PhotocraftApp {
             hover_doc: None,
             commands_run: 0,
             hover_layer: None,
+            keystrokes: Default::default(),
             layers_rename: None,
             layers_rows_clicked: false,
             layers_rows_focus: None,
@@ -358,9 +359,21 @@ impl eframe::App for PhotocraftApp {
         self.logic_frame(ctx, frame);
     }
 
-    /// Drain the platform's tablet reader (WinTab, Wayland) before the frame's input is processed.
+    /// Hand click and key input to the frame in order, then drain the platform's tablet reader (WinTab, Wayland).
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         let frame_start = gpu_canvas::now_ms();
+        if raw_input.events.iter().any(|event| matches!(event, egui::Event::Copy | egui::Event::Cut | egui::Event::Paste(_))) {
+            // Browser Copy/Cut write during the clipboard callback. Paste ownership in the
+            // web shell also belongs to this frame. Neither may wait behind a typing step.
+            self.keystrokes.hand_over_clipboard(ctx, raw_input);
+        } else {
+            // A canvas Type session can open on release while the canvas still owns the keyboard.
+            // Let the click's existing wait finish rather than giving the letters to tool shortcuts.
+            let type_focused =
+                self.ui.text_edit.is_some() && self.canvas_tools.type_tool.editor.is_some_and(|id| craft::ui::runtime::focus::is_focused(ctx, id));
+            let place = if type_focused { crate::keystrokes::Place::Field } else { crate::keystrokes::Place::of(ctx) };
+            self.keystrokes.hand_over(ctx, raw_input, place);
+        }
         let brush_repeats = crate::shortcut_dispatch::brush_shortcut_repeats(self, raw_input);
         self.framework_before_input_with_repeat(ctx, brush_repeats);
         #[cfg(not(target_arch = "wasm32"))]

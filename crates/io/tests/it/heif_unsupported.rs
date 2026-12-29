@@ -11,5 +11,7 @@ fn heic_without_the_feature_says_it_is_not_in_this_build() {
     for name in ["IMG_0001.HEIC", "photo.heif", "noext"] {
         let e = import(name, header).err().map(|e| e.to_string()).unwrap_or_default();
         assert!(e.contains("isn't included in this build"), "{name}: {e}");
+        // The editor turns exactly this ending into plain words (`file_open.rs`).
+        assert!(e.ends_with("HEIC/HEIF support isn't included in this build"), "{name}: {e}");
     }
 }

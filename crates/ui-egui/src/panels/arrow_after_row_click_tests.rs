@@ -13,7 +13,15 @@ type Window = Harness<'static, Box<PhotocraftApp>>;
 
 /// The whole window on a document with two filled pixel layers, A and B, and the Move tool.
 fn window() -> Window {
-    let mut w = Harness::builder().with_size(vec2(1400.0, 900.0)).with_pixels_per_point(1.0).with_max_steps(64).build_eframe(|cc| {
+    window_with_step(None)
+}
+
+fn window_with_step(step: Option<f32>) -> Window {
+    let mut builder = Harness::builder().with_size(vec2(1400.0, 900.0)).with_pixels_per_point(1.0).with_max_steps(64);
+    if let Some(dt) = step {
+        builder = builder.with_step_dt(dt);
+    }
+    let mut w = builder.build_eframe(|cc| {
         PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
         let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), Services::default());
         app.background_jobs = false;
@@ -136,3 +144,6 @@ fn an_arrow_in_the_same_batch_as_a_canvas_click_nudges_the_layer_it_selects() {
     assert_eq!(left(&w, "A"), before[0], "the layer the canvas click deselects stays put");
     assert!(left(&w, "B") > before[1], "the clicked layer takes the nudge");
 }
+
+#[path = "typing_after_click_tests.rs"]
+mod typing_after_click_tests;

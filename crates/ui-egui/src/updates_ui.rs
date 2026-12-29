@@ -32,6 +32,7 @@ impl Runtime {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+/// The original's update service is off in every Aha channel ([`crate::os_window::stable_services_for`]).
 fn stable_updater<T>(identity: Option<crate::os_window::LaunchIdentity>, make: impl FnOnce() -> T) -> Option<T> {
     identity.is_some_and(crate::os_window::stable_services_for).then(make)
 }
@@ -55,7 +56,7 @@ impl Default for Runtime {
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn check(app: &mut PhotocraftApp, _ctx: &egui::Context, _params: Value) -> Result<Value, String> {
     let updater = app.updates_rt.updater.as_mut().ok_or_else(|| {
-        if crate::os_window::stable_services_allowed() { "Update checks are not available here" } else { "Nightly updates are managed by ArtCraft Launcher" }
+        if crate::os_window::stable_services_allowed() { "Update checks are not available here" } else { "Updates come through the Aha Store" }
     })?;
     updater.check_now();
     app.ui.updates_open = true;
@@ -231,17 +232,15 @@ pub(crate) fn status_message(_app: &PhotocraftApp) -> Option<String> {
 pub fn preview_release(app: &mut PhotocraftApp, version: &str, url: &str) {
     if app.updates_rt.updater.is_none() {
         // The snapshot harness can offer a synthetic release without enabling live checks.
-        app.updates_rt.updater = stable_updater(Some(crate::os_window::identity()), || {
-            let mut updater = craft::update::updater::Updater::new(&crate::UPDATE_APP, photocraft_engine::build_info::VERSION);
-            updater.set_checks_enabled(false);
-            updater
-        });
+        let mut updater = craft::update::updater::Updater::new(&crate::UPDATE_APP, photocraft_engine::build_info::VERSION);
+        updater.set_checks_enabled(false);
+        app.updates_rt.updater = Some(updater);
     }
     let Some(updater) = app.updates_rt.updater.as_mut() else { return };
     updater.offer(craft::update::Release {
         tag: format!("v{version}"),
         version: craft::update::parse_version(version),
-        name: format!("PhotoCraft {version}"),
+        name: format!("Aha Chroma {version}"),
         html_url: url.into(),
         ..Default::default()
     });
@@ -484,7 +483,7 @@ mod profile_tests {
     use super::*;
     use crate::os_window::LaunchIdentity;
     #[test]
-    fn a_nightly_never_even_constructs_the_stable_updater() {
+    fn no_channel_even_constructs_the_original_updater() {
         let calls = std::cell::Cell::new(0);
         let nightly = stable_updater(Some(LaunchIdentity::NightlyV1), || {
             calls.set(calls.get() + 1);
@@ -497,8 +496,8 @@ mod profile_tests {
                 calls.set(calls.get() + 1);
                 42
             }),
-            Some(42)
+            None
         );
-        assert_eq!(calls.get(), 1);
+        assert_eq!(calls.get(), 0);
     }
 }

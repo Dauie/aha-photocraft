@@ -4,7 +4,7 @@
 //! `class:`, #6697). Without one the app id is empty.
 
 /// Matches the `.desktop` file and hicolor icon name, so Wayland docks pick up the icon.
-pub const APP_ID: &str = "ai.storyteller.photocraft";
+pub const APP_ID: &str = "com.ahaos.studio.chroma";
 
 /// Immutable startup identity. The desktop selects it before any UI/runtime service is created.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,7 +42,7 @@ pub fn identity() -> LaunchIdentity {
 pub const fn id_for(identity: LaunchIdentity) -> &'static str {
     match identity {
         LaunchIdentity::Stable => APP_ID,
-        LaunchIdentity::NightlyV1 => "ai.storyteller.photocraft.nightly-v1",
+        LaunchIdentity::NightlyV1 => "com.ahaos.studio.chroma.nightly",
     }
 }
 
@@ -63,13 +63,14 @@ pub fn app_id() -> &'static str {
 
 pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     match identity {
-        LaunchIdentity::Stable => "PhotoCraft",
-        LaunchIdentity::NightlyV1 => "PhotoCraft Nightly",
+        LaunchIdentity::Stable => "Aha Chroma",
+        LaunchIdentity::NightlyV1 => "Aha Chroma Nightly",
     }
 }
 
-pub const fn stable_services_for(identity: LaunchIdentity) -> bool {
-    matches!(identity, LaunchIdentity::Stable)
+pub const fn stable_services_for(_identity: LaunchIdentity) -> bool {
+    // Upstream update/control/agent services are unavailable in both Aha channels.
+    false
 }
 
 pub fn stable_services_allowed() -> bool {
@@ -85,7 +86,7 @@ pub fn builder() -> egui::ViewportBuilder {
 mod tests {
     #[test]
     fn extra_windows_carry_the_app_id() {
-        assert_eq!(super::builder().app_id.as_deref(), Some("ai.storyteller.photocraft"));
+        assert_eq!(super::builder().app_id.as_deref(), Some("com.ahaos.studio.chroma"));
     }
 }
 
@@ -96,8 +97,8 @@ mod profile_tests {
     fn nightly_flatpak_window_matches_exported_desktop_id() {
         let nightly_flatpak = Some("ai.storyteller.photocraft.nightly");
         assert_eq!(id_for_container(LaunchIdentity::NightlyV1, nightly_flatpak), "ai.storyteller.photocraft.nightly");
-        assert_eq!(id_for_container(LaunchIdentity::NightlyV1, None), "ai.storyteller.photocraft.nightly-v1");
-        assert_eq!(id_for_container(LaunchIdentity::NightlyV1, Some(APP_ID)), "ai.storyteller.photocraft.nightly-v1");
+        assert_eq!(id_for_container(LaunchIdentity::NightlyV1, None), "com.ahaos.studio.chroma.nightly");
+        assert_eq!(id_for_container(LaunchIdentity::NightlyV1, Some(APP_ID)), "com.ahaos.studio.chroma.nightly");
         assert_eq!(id_for_container(LaunchIdentity::Stable, nightly_flatpak), APP_ID);
     }
 
@@ -105,7 +106,16 @@ mod profile_tests {
     fn nightly_identity_is_distinct_and_never_enables_stable_services() {
         assert_eq!(id_for(LaunchIdentity::Stable), APP_ID);
         assert_ne!(id_for(LaunchIdentity::NightlyV1), APP_ID);
-        assert!(stable_services_for(LaunchIdentity::Stable));
+        assert!(!stable_services_for(LaunchIdentity::Stable));
         assert!(!stable_services_for(LaunchIdentity::NightlyV1));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn studio_window_and_bundle_ids_match_the_edition() {
+    assert_eq!(id_for(LaunchIdentity::Stable), "com.ahaos.studio.chroma");
+    assert_eq!(id_for(LaunchIdentity::NightlyV1), "com.ahaos.studio.chroma.nightly");
+    assert_eq!(name_for(LaunchIdentity::Stable), "Aha Chroma");
+    assert_eq!(name_for(LaunchIdentity::NightlyV1), "Aha Chroma Nightly");
 }
