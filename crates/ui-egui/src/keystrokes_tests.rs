@@ -100,7 +100,11 @@ fn shortcuts_and_focus_changes_stay_on_their_side_of_typed_text() {
         for action in [chord(Key::A), press(Key::Tab), click()] {
             for text_before_action in [false, true] {
                 let all = if text_before_action { [letters.clone(), action.clone()].concat() } else { [action.clone(), letters.clone()].concat() };
-                let expected = if text_before_action {
+                let expected = if text_before_action && action == chord(Key::A) {
+                    // While typing, the neutral modifier edge gets its own pass, as on the old splitter.
+                    let edge = action.len() - 1;
+                    vec![letters.clone(), action[..edge].to_vec(), action[edge..].to_vec()]
+                } else if text_before_action {
                     vec![letters.clone(), action.clone()]
                 } else if action == chord(Key::A) {
                     // The neutral modifier state goes with the following input, not the Ctrl+A chord.
