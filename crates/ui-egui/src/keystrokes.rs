@@ -49,6 +49,8 @@ pub struct Keystrokes {
     handed: Option<(u64, Vec<Event>)>,
     /// The latest step's possible focus transition; absent after two idle frames.
     pacing: Option<Pacing>,
+    /// A click or real idle passes end a typing burst, but the queue's own waits do not.
+    typing: bool,
     /// A click or Tab may open a field. Keep a queued leading space with its text even if
     /// no field takes focus before the bounded wait expires.
     field_may_open: bool,
@@ -69,8 +71,6 @@ struct Pacing {
     last_text: bool,
     /// The latest action followed real text and may be handing its editor's focus onward.
     text_handoff: bool,
-    /// A typing burst remains active through its editing keys, until a click or idle passes end it.
-    typing: bool,
 }
 
 /// Whether a keystroke may give the keyboard to another text field, weakest to strongest.
@@ -288,7 +288,7 @@ impl Keystrokes {
         self.take(raw, 0);
         let waiting = self.waiting.make_contiguous();
         let pacing = self.pacing;
-        let mut count = first_frame(waiting, place, pacing.is_some_and(|p| p.typing), self.field_may_open);
+        let mut count = first_frame(waiting, place, self.typing, self.field_may_open);
         if let Some(pacing) = pacing
             && let Some(first) = waiting.iter().position(|e| step(e).is_some())
             && let Some(next) = step(&waiting[first])
@@ -333,8 +333,8 @@ impl Keystrokes {
                 idle: 0,
                 last_text: delivered_text,
                 text_handoff: !clicked && !delivered_text && pacing.is_some_and(|p| p.last_text),
-                typing: delivered_text || (!clicked && pacing.is_some_and(|p| p.typing)),
             });
+            self.typing = delivered_text || (!clicked && self.typing);
             self.field_may_open = field_may_open;
         } else {
             if let Some(pacing) = &mut self.pacing {
@@ -344,6 +344,7 @@ impl Keystrokes {
                 }
             }
             if self.pacing.is_none() && count == waiting.len() {
+                self.typing = false;
                 self.field_may_open = false;
             }
         }
@@ -431,6 +432,7 @@ impl Keystrokes {
         }
         self.focused = ctx.memory(|m| m.focused());
         self.pacing = None;
+        self.typing = false;
         self.field_may_open = false;
         self.handed = Some((pass, raw.events.clone()));
     }
