@@ -3,10 +3,14 @@
 //! PhotoCraft, and Ask's rules. The tools' path to the window has its trial in photocraft-automation
 //! (`tests/it/mcp_live.rs`), the panel itself in craft-agent.
 
-use super::*;
+use super::{COMMAND, Context, PANEL, allowed, summary};
+use crate::PhotocraftApp;
+use craft::agent::AgentContext as _;
 use craft::automation::agents::{AgentLink, AgentSettings, AgentSwitch};
+use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable as _;
+use serde_json::{Value, json};
 
 /// The whole app with a document, `switch` as the launcher's switch and an agent link over `dir`.
 fn harness(switch: AgentSwitch, dir: &std::path::Path) -> Harness<'static, Box<PhotocraftApp>> {
@@ -92,34 +96,54 @@ fn a_launch_restores_the_open_panel_only_with_the_flag() {
     assert!(!crate::panel_docking::is_shown(off.state(), PANEL), "the flag off");
 }
 
-/// While the person does not let agents use PhotoCraft the panel says so, starts nothing and opens Preferences › AI
-/// Integrations; once the launcher's switch lets them in (the agent link listens), the conversation shows instead.
+fn assert_no_agent_connection(app: &PhotocraftApp) {
+    let status = app.services.agent_link.as_ref().expect("the test installed an agent link").status();
+    assert!(status.port.is_none() && !status.starting, "no agent listener: {status:?}");
+    assert!(app.control.is_none(), "no control channel");
+    assert!(!allowed(app), "the panel does not let agents in");
+    assert!(app.agent.state.is_none(), "no agent thread");
+}
+
+/// The panel explains why agents are off, still links to Preferences, and never starts a conversation
+/// just because the launcher's switch is on or an old Control Port is saved.
 #[test]
-fn the_panel_is_off_until_agents_may_use_photocraft() {
+fn the_panel_stays_off_with_the_launcher_switch_and_a_saved_port() {
     let dir = tempfile::tempdir().unwrap();
     let mut h = harness(AgentSwitch::fixed(true, false), dir.path());
     open_panel(&mut h).unwrap();
-    assert!(crate::panel_docking::is_shown(h.state(), PANEL), "the panel docks");
-    assert!(h.query_by_label_contains(OFF).is_some(), "the panel says why it is off");
-    assert!(h.query_by_label("Message to the agent").is_none(), "nothing to send");
-    assert!(h.state().agent.state.is_none(), "no agent thread");
+    let assert_panel_off = |h: &Harness<'static, Box<PhotocraftApp>>| {
+        assert!(crate::panel_docking::is_shown(h.state(), PANEL), "the panel docks");
+        assert!(h.query_by_label_contains(OFF).is_some(), "the panel says why it is off");
+        assert!(h.query_by_label("Message to the agent").is_none(), "nothing to send");
+        assert_no_agent_connection(h.state());
+    };
+    assert_panel_off(&h);
 
     h.get_by_label("Open AI Integrations").click();
     h.run_steps(4);
     assert!(crate::prefs_ui::window_open(h.state()), "the button opens Preferences › AI Integrations");
+    {
+        let prefs = h.get_by_role_and_label(Role::Dialog, "Preferences");
+        let mut buttons = prefs.query_all_by_role_and_label(Role::Button, "Cancel");
+        let cancel = buttons.next().expect("Preferences has a Cancel button");
+        assert!(buttons.next().is_none(), "Preferences has only one Cancel button");
+        cancel.click();
+    }
+    h.run_steps(4);
+    assert!(!crate::prefs_ui::window_open(h.state()));
 
     h.state_mut().services.agent_switch = Some(AgentSwitch::fixed(true, true));
-    // The link starts in the upkeep pass; a slow token file start (#21400) gets more passes.
     for _ in 0..8 {
         h.run_steps(4);
-        if allowed(h.state()) {
-            break;
-        }
+        assert_no_agent_connection(h.state());
     }
-    assert!(allowed(h.state()), "the launcher's switch lets agents in: {:?}", h.state().services.agent_link.as_ref().map(|l| l.status().clone()));
+    assert_panel_off(&h);
+
+    h.state_mut().run("prefs.set", json!({"values": {"integrations.controlPort": 7878, "integrations.connectAgents": true}})).unwrap();
     h.run_steps(4);
-    assert!(h.query_by_label_contains(OFF).is_none());
-    assert!(h.query_by_label("Message to the agent").is_some(), "the conversation shows");
+    assert_eq!(h.state().session.prefs().integrations.agents.control_port, 7878);
+    assert!(h.state().session.prefs().integrations.connect_agents);
+    assert_panel_off(&h);
 }
 
 #[test]

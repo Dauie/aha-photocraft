@@ -1,12 +1,14 @@
 #![cfg(not(target_arch = "wasm32"))]
-//! Agents in the open window (`agents.rs`): the agent link follows the preferences and the
-//! ArtCraft Launcher's switch, and agent requests get the app's policy while it runs. The link, the
-//! switch and the Agents page have their own trials in craft-automation (`tests/it/agents.rs`).
+//! The saved agent preferences and launcher flag remain readable, but neither starts Chroma's
+//! agent listener. The shared link, switch and Agents page have their own craft-automation tests.
 
+use super::open_preferences;
 use super::tests::app_with_store;
-use super::*;
-use craft::automation::agents::{AgentLink, AgentLinkStatus, AgentSettings, AgentSwitch, LinkProblem};
+use crate::PhotocraftApp;
+use craft::automation::agents::{AgentLink, AgentSettings, AgentSwitch};
+use egui::accesskit::Role;
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
+use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
@@ -42,104 +44,92 @@ fn link_over(dir: &std::path::Path) -> AgentLink {
     AgentLink::new(Some(dir.to_path_buf()), "PhotoCraft test").jobs(Arc::new(craft::host::InlineJobs))
 }
 
-/// How many starts a check that expects the link to listen allows.
-const STARTS: usize = 4;
-
-/// One upkeep pass that should start the link, tried again while the start fails. On Windows the
-/// start creates the token file through whoami and PowerShell, which craft-libs ends after 10 s; a
-/// busy runner took that long, and the link then waits for a settings change before it tries again
-/// (#21400, storytold/craft-libs#5388). A fresh link over the same folder is that change. A link
-/// that fails every start still fails the check, which names its status.
-fn tick_to_start(app: &mut PhotocraftApp, ctx: &egui::Context, dir: &std::path::Path) {
-    tick(app, ctx);
-    for _ in 1..STARTS {
-        let failed = app.services.agent_link.as_ref().is_some_and(|link| link.status().port.is_none() && link.status().problem.is_some());
-        if !failed {
-            return;
-        }
-        app.services.agent_link = Some(link_over(dir));
-        tick(app, ctx);
-    }
-}
-
-fn port(app: &PhotocraftApp) -> Option<u16> {
-    app.services.agent_link.as_ref().and_then(|link| link.status().port)
-}
-
-/// The link's status, for a failed check to name why it has no port (#20447: on a busy Windows
-/// runner the token file's PowerShell run can be ended, and the link reports the token file).
-fn link_status(app: &PhotocraftApp) -> Option<AgentLinkStatus> {
-    app.services.agent_link.as_ref().map(|link| link.status().clone())
+/// The link exists in these fixtures so a false pass cannot come from omitting the desktop service.
+fn assert_link_off(app: &PhotocraftApp) {
+    let status = app.services.agent_link.as_ref().expect("the test installed an agent link").status();
+    assert!(status.port.is_none() && !status.starting && status.problem.is_none(), "no listener, not even a failed start: {status:?}");
+    assert!(app.control.is_none(), "no control channel");
+    assert!(app.services.automation_command.is_none(), "no agent command policy");
+    assert!(app.session.automation_gate.is_none(), "no gate for actions recorded by agents");
 }
 
 #[test]
-fn preferences_start_and_stop_the_agent_link_and_the_policy_follows() {
-    let (mut app, dir, asked) = linked_app(AgentSwitch::fixed(false, false));
+fn saved_agent_preferences_do_not_start_the_link_or_install_a_policy() {
+    let (mut app, _dir, asked) = linked_app(AgentSwitch::fixed(false, false));
     let ctx = egui::Context::default();
-    // Off as saved: nothing listens, agent requests get nothing.
     tick(&mut app, &ctx);
     tick(&mut app, &ctx);
-    assert!(app.control.is_none() && port(&app).is_none() && app.services.automation_command.is_none());
+    assert_link_off(&app);
     assert!(asked.lock().unwrap().is_empty());
-    // On: the control channel and the policy over the chosen folder, without a restart.
-    app.run("prefs.set", json!({"values": {"integrations.connectAgents": true, "integrations.readRoot": "/work"}})).unwrap();
-    tick_to_start(&mut app, &ctx, dir.path());
-    assert!(port(&app).is_some() && app.control.is_some(), "{:?}", link_status(&app));
-    assert!(app.services.automation_command.is_some());
-    assert!(app.session.automation_gate.is_some(), "actions agents record keep the policy");
-    assert_eq!(asked.lock().unwrap().last().map(|s| s.read_root.clone()).as_deref(), Some("/work"));
-    // An unrelated preference doesn't touch the link.
+
+    app.run("prefs.set", json!({"values": {"integrations.controlPort": 7878, "integrations.connectAgents": true, "integrations.readRoot": "/work"}}))
+        .unwrap();
+    tick(&mut app, &ctx);
+    let integrations = &app.session.prefs().integrations;
+    assert!(integrations.connect_agents);
+    assert_eq!(integrations.agents.control_port, 7878);
+    assert_eq!(integrations.agents.read_root, "/work");
+    assert_link_off(&app);
+    assert!(asked.lock().unwrap().is_empty(), "the stored folder is not granted to a policy");
+
     app.run("prefs.set", json!({"values": {"performance.historyStates": 12}})).unwrap();
     tick(&mut app, &ctx);
-    assert_eq!(asked.lock().unwrap().len(), 1);
-    // A folder the policy can't use is named on the page, and the server keeps running.
-    let running = port(&app);
+    assert_eq!(app.run("prefs.get", json!({"path": "performance.historyStates"})).unwrap(), json!(12));
+    assert_link_off(&app);
+    assert!(asked.lock().unwrap().is_empty(), "an unrelated preference does not start the link or install a policy");
+
+    // The read root can still be stored. It neither grants access nor produces a failed-start warning.
     app.run("prefs.set", json!({"values": {"integrations.readRoot": "/missing"}})).unwrap();
     tick(&mut app, &ctx);
-    assert_eq!(port(&app), running);
-    let problem = app.services.agent_link.as_ref().and_then(|link| link.status().problem.clone());
-    assert!(matches!(problem, Some(LinkProblem::App(_))), "{problem:?}");
-    // ui.inspect reports the link.
+    assert_eq!(app.session.prefs().integrations.agents.read_root, "/missing");
+    assert_link_off(&app);
+    assert!(asked.lock().unwrap().is_empty());
     let inspected = crate::control::inspect(&app, &ctx);
-    assert_eq!(inspected["agentLink"]["port"], json!(running));
+    assert_eq!(inspected["agentLink"]["port"], Value::Null);
     assert_eq!(inspected["agentLink"]["mcpFlag"], json!(false));
-    // Off: the channel and the policy go.
+
     app.run("prefs.set", json!({"values": {"integrations.connectAgents": false}})).unwrap();
     tick(&mut app, &ctx);
-    assert!(app.control.is_none() && port(&app).is_none() && app.services.automation_command.is_none());
+    assert!(!app.session.prefs().integrations.connect_agents);
+    assert_link_off(&app);
+    assert!(asked.lock().unwrap().is_empty());
 }
 
-/// With the AI-MCP flag the ArtCraft Launcher's switch is the one consent: it starts the link,
-/// turning it off there stops it again, and a Control Port saved before doesn't keep it on.
 #[test]
-fn with_the_flag_the_launcher_switch_alone_turns_the_agent_link_on_and_off() {
-    let (mut app, dir, asked) = linked_app(AgentSwitch::fixed(true, false));
-    app.run("prefs.set", json!({"values": {"integrations.connectAgents": true}})).unwrap();
+fn with_the_flag_the_launcher_switch_does_not_start_the_agent_link() {
+    let (mut app, _dir, asked) = linked_app(AgentSwitch::fixed(true, false));
+    app.run("prefs.set", json!({"values": {"integrations.controlPort": 7878, "integrations.connectAgents": true}})).unwrap();
+    assert_eq!(app.session.prefs().integrations.agents.control_port, 7878);
+    assert!(app.session.prefs().integrations.connect_agents);
     let ctx = egui::Context::default();
     tick(&mut app, &ctx);
-    assert!(port(&app).is_none(), "a saved Control Port needs the launcher's switch");
+    assert_link_off(&app);
     app.services.agent_switch = Some(AgentSwitch::fixed(true, true));
-    tick_to_start(&mut app, &ctx, dir.path());
-    let on = port(&app);
-    assert!(on.is_some() && app.control.is_some(), "the launcher's switch alone starts it: {:?}", link_status(&app));
     tick(&mut app, &ctx);
-    assert_eq!((port(&app), asked.lock().unwrap().len()), (on, 1), "no change, no restart");
+    assert_link_off(&app);
+    assert_eq!(crate::control::inspect(&app, &ctx)["agentLink"]["launcher"], json!(true));
+    tick(&mut app, &ctx);
+    assert_link_off(&app);
+    assert!(asked.lock().unwrap().is_empty(), "another upkeep pass still installs no policy");
     app.services.agent_switch = Some(AgentSwitch::fixed(true, false));
     tick(&mut app, &ctx);
-    assert!(port(&app).is_none() && app.control.is_none(), "off in the launcher stops it");
+    assert_link_off(&app);
+    assert!(asked.lock().unwrap().is_empty());
 }
 
-/// Without the AI-MCP flag nothing changes from before: the launcher's switch means nothing, and a
-/// Control Port saved in the preferences keeps its connection.
 #[test]
-fn without_the_flag_the_launcher_switch_means_nothing() {
-    let (mut app, dir, _) = linked_app(AgentSwitch::fixed(false, true));
+fn without_the_flag_neither_the_launcher_switch_nor_a_saved_port_starts_the_link() {
+    let (mut app, _dir, asked) = linked_app(AgentSwitch::fixed(false, true));
     let ctx = egui::Context::default();
     tick(&mut app, &ctx);
-    assert!(port(&app).is_none(), "the launcher's switch needs the flag");
-    app.run("prefs.set", json!({"values": {"integrations.connectAgents": true}})).unwrap();
-    tick_to_start(&mut app, &ctx, dir.path());
-    assert!(port(&app).is_some(), "a saved Control Port still counts: {:?}", link_status(&app));
+    assert_link_off(&app);
+    app.run("prefs.set", json!({"values": {"integrations.controlPort": 7878, "integrations.connectAgents": true}})).unwrap();
+    tick(&mut app, &ctx);
+    tick(&mut app, &ctx);
+    assert_eq!(app.session.prefs().integrations.agents.control_port, 7878);
+    assert!(app.session.prefs().integrations.connect_agents);
+    assert_link_off(&app);
+    assert!(asked.lock().unwrap().is_empty());
 }
 
 #[test]
@@ -174,35 +164,24 @@ fn agents_page(
 
 /// The Let Agents Connect checkbox, if the page shows it.
 fn connect_box<'a>(h: &'a egui_kittest::Harness<'static, Box<PhotocraftApp>>) -> Option<egui_kittest::Node<'a>> {
-    h.query_all_by_label("Let Agents Connect").find(|n| n.accesskit_node().role() == egui::accesskit::Role::CheckBox)
+    h.query_all_by_label("Let Agents Connect").find(|n| n.accesskit_node().role() == Role::CheckBox)
 }
 
 fn checked(h: &egui_kittest::Harness<'static, Box<PhotocraftApp>>) -> bool {
     connect_box(h).and_then(|n| n.accesskit_node().toggled()) == Some(egui::accesskit::Toggled::True)
 }
 
-fn harness_port(h: &egui_kittest::Harness<'static, Box<PhotocraftApp>>) -> Option<u16> {
-    port(h.state())
+fn click_preferences_ok(h: &egui_kittest::Harness<'static, Box<PhotocraftApp>>) {
+    let prefs = h.get_by_role_and_label(Role::Dialog, "Preferences");
+    let mut buttons = prefs.query_all_by_role_and_label(Role::Button, "OK");
+    let ok = buttons.next().expect("Preferences has an OK button");
+    assert!(buttons.next().is_none(), "Preferences has only one OK button");
+    ok.click();
 }
 
-/// `tick_to_start` for the window: more passes while the start failed, each over a fresh link in `dir` (#21400). A
-/// link that fails every start still fails the check.
-fn steps_to_start(h: &mut egui_kittest::Harness<'static, Box<PhotocraftApp>>, dir: &std::path::Path) {
-    h.run_steps(4);
-    for _ in 1..STARTS {
-        let failed = h.state().services.agent_link.as_ref().is_some_and(|link| link.status().port.is_none() && link.status().problem.is_some());
-        if !failed {
-            return;
-        }
-        h.state_mut().services.agent_link = Some(link_over(dir));
-        h.run_steps(4);
-    }
-}
-
-/// Without the AI-MCP flag the page offers Let Agents Connect, off on a fresh install; ticking it
-/// and pressing OK starts the agent link at once, and unticking it stops the link again.
+/// Without the AI-MCP flag the Preferences checkbox still edits the saved value, not the listener.
 #[test]
-fn let_agents_connect_turns_the_agent_link_on_and_off_without_the_flag() {
+fn let_agents_connect_saves_the_preference_without_starting_the_link() {
     let (_, files) = super::tests::app_with_store();
     let dir = tempfile::tempdir().unwrap();
     let mut h = agents_page(&files, dir.path(), AgentSwitch::fixed(false, false));
@@ -210,58 +189,59 @@ fn let_agents_connect_turns_the_agent_link_on_and_off_without_the_flag() {
     assert!(!checked(&h), "off on a fresh install");
     assert!(!h.state().session.prefs().integrations.connect_agents);
     h.run_steps(2);
-    assert!(harness_port(&h).is_none(), "nothing listens before the box is ticked");
+    assert_link_off(h.state());
 
     connect_box(&h).unwrap().click();
     h.run_steps(2);
     assert!(checked(&h));
     assert!(!h.state().session.prefs().integrations.connect_agents, "only the draft changes before OK");
-    h.get_by_label("OK").click();
+    assert_link_off(h.state());
+    click_preferences_ok(&h);
     h.run_steps(1);
-    assert!(h.state().session.prefs().integrations.connect_agents, "OK saves the consent");
-    steps_to_start(&mut h, dir.path());
-    assert!(harness_port(&h).is_some() && h.state().control.is_some(), "the link starts at once: {:?}", link_status(h.state()));
+    assert!(h.state().session.prefs().integrations.connect_agents, "OK saves the preference");
+    h.run_steps(4);
+    assert_link_off(h.state());
 
     open_preferences(h.state_mut(), "integrations");
     h.run_steps(4);
     assert!(checked(&h), "the box shows the saved consent");
     connect_box(&h).unwrap().click();
     h.run_steps(2);
-    h.get_by_label("OK").click();
+    click_preferences_ok(&h);
     h.run_steps(4);
     assert!(!h.state().session.prefs().integrations.connect_agents);
-    assert!(harness_port(&h).is_none() && h.state().control.is_none(), "the link stops at once");
+    assert_link_off(h.state());
 }
 
-/// With the AI-MCP flag the ArtCraft Launcher's switch decides, as before: the page has no box of
-/// its own, and the launcher's switch alone starts the link.
+/// The AI-MCP flag still hides the legacy checkbox. The launcher's switch cannot start Chroma's link.
 #[test]
 fn with_the_flag_the_page_has_no_let_agents_connect_box() {
     let (_, files) = super::tests::app_with_store();
     let dir = tempfile::tempdir().unwrap();
     let mut h = agents_page(&files, dir.path(), AgentSwitch::fixed(true, false));
-    assert!(connect_box(&h).is_none(), "the launcher's switch decides");
+    assert!(connect_box(&h).is_none(), "the flag hides the legacy checkbox");
     assert!(h.query_by_label("Let Agents Connect").is_none());
     h.run_steps(2);
-    assert!(harness_port(&h).is_none());
+    assert_link_off(h.state());
     h.state_mut().services.agent_switch = Some(AgentSwitch::fixed(true, true));
-    steps_to_start(&mut h, dir.path());
-    assert!(harness_port(&h).is_some(), "the launcher's switch alone starts it: {:?}", link_status(h.state()));
+    h.run_steps(4);
+    assert!(h.query_by_label("Let Agents Connect").is_none(), "changing the switch does not bring back the checkbox");
+    assert_link_off(h.state());
 }
 
-/// Without the AI-MCP flag the page draws no link status of its own, so a link the box turned on that can't start
-/// says why under the box; with the box off, nothing is said.
+/// Neither state of the checkbox reports a failed start: Chroma never tries to start the listener.
 #[test]
-fn let_agents_connect_names_why_the_link_did_not_start() {
+fn let_agents_connect_does_not_report_a_failed_start() {
     let (_, files) = super::tests::app_with_store();
     let dir = tempfile::tempdir().unwrap();
     let refused = "Allow Agent Control is off";
     let mut h = agents_page(&files, dir.path(), AgentSwitch::fixed(false, false));
     h.state_mut().run("prefs.set", json!({"values": {"integrations.allowAgentControl": false}})).unwrap();
     h.run_steps(4);
-    assert!(h.query_by_label_contains(refused).is_none(), "the box is off: no message");
+    assert_link_off(h.state());
+    assert!(h.query_by_label_contains(refused).is_none(), "the box is off: no failed-start message");
 
-    // Saved on, with Allow Agent Control off: the window opens over both.
+    // Saved on with Allow Agent Control off: the window still loads both preferences.
     let link_dir = dir.path().to_path_buf();
     let mut h = super::tests::prefs_harness(&files, "integrations", egui::vec2(1280.0, 800.0), move |app| {
         app.services.agent_link = Some(link_over(&link_dir));
@@ -271,6 +251,8 @@ fn let_agents_connect_names_why_the_link_did_not_start() {
     });
     h.run_steps(4);
     assert!(checked(&h));
-    assert!(harness_port(&h).is_none(), "Allow Agent Control refuses the link");
-    assert!(h.query_by_label_contains(refused).is_some(), "the page says why: {:?}", link_status(h.state()));
+    assert!(h.state().session.prefs().integrations.connect_agents);
+    assert_eq!(h.state_mut().run("prefs.get", json!({"path": "integrations.allowAgentControl"})).unwrap(), json!(false));
+    assert_link_off(h.state());
+    assert!(h.query_by_label_contains(refused).is_none(), "no attempted start, so no start-failure notice");
 }
