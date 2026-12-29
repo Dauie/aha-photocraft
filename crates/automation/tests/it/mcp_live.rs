@@ -515,7 +515,7 @@ async fn a_launch_that_never_listens_times_out_with_advice() {
     // No launcher (Flatpak, the app not installed beside the CLI): ask the user.
     let client3 = connect(PhotocraftMcp::live(live(&dir, Some(WhenAppClosed::Launch)))).await;
     let r = call(&client3, "ui_inspect", json!({})).await;
-    assert!(text(&r).contains("open Aha Chroma"), "{}", text(&r));
+    assert!(text(&r).contains("open PhotoCraft"), "{}", text(&r));
     for c in [client, client2, client3] {
         c.cancel().await.unwrap();
     }

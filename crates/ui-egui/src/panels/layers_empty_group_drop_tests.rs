@@ -102,10 +102,10 @@ fn escape_in_a_later_pass_cancels_a_running_layer_reorder() {
     assert_eq!(h.state().session.active().unwrap().history.past_len(), history, "the cancel adds no History step");
 }
 
-/// Report the original router's outcome when there was no running drag before this batch.
-/// This is distinct from cancelling a drag that has already started in an earlier pass.
+/// A whole drag with Escape before its release, all in one batch: no drag was running when the batch came, so Escape has
+/// nothing to cancel and the layer is dropped, exactly as in the original. Cancelling a running drag is the test above.
 #[test]
-fn layer_reorder_and_escape_in_one_batch_report_the_original_outcome() {
+fn layer_reorder_and_escape_in_one_batch_drops_the_layer_as_in_the_original() {
     let (mut h, group, name) = with_new_group();
     let (from, to) = (name_point(&h, "Dragged"), down_row(&h, &name, 0.5));
     h.event(Event::PointerMoved(from));
@@ -121,10 +121,7 @@ fn layer_reorder_and_escape_in_one_batch_report_the_original_outcome() {
     ]);
     h.step();
     h.run_steps(10);
-    let parent = doc(&h).layers.index().parent(layer_id(h.state(), "Dragged"));
-    let unchanged = order(&h) == before;
-    let history_delta = h.state().session.active().unwrap().history.past_len() - history;
-    assert!(parent.is_none() || parent == Some(group));
-    assert_eq!(history_delta, usize::from(!unchanged || parent.is_some()), "only a committed reorder adds a History step");
-    println!("one batch: original-order={unchanged}, in-group={}, history-delta={history_delta}", parent.is_some());
+    assert_eq!(doc(&h).layers.index().parent(layer_id(h.state(), "Dragged")), Some(group), "the layer is in the group");
+    assert_ne!(order(&h), before, "the order changed");
+    assert_eq!(h.state().session.active().unwrap().history.past_len(), history + 1, "one History step");
 }

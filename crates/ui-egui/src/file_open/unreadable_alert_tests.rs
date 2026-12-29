@@ -133,22 +133,23 @@ fn other_read_errors_keep_their_reason_and_only_exact_leading_source_prefixes_ar
     }
 }
 
-/// The start of a HEIC photo: enough to be recognized, and without the optional decoder nothing more is read.
-fn heic() -> Vec<u8> {
-    let part = |name: &[u8], data: &[u8]| [&(data.len() as u32 + 8).to_be_bytes()[..], name, data].concat();
-    [part(b"ftyp", b"heic\0\0\0\0mif1heic"), part(b"mdat", &[0; 64])].concat()
-}
-
+/// What a build without the optional HEIC decoder, such as the web edition, answers (`heif_unsupported.rs` of the io
+/// package checks it there). The answer is given here, so that this test also holds in a build with the decoder.
 #[test]
 fn a_heic_photo_is_refused_in_plain_words() {
+    const NO_DECODER: &str = "HEIC/HEIF support isn't included in this build";
     let plain = "Aha Chroma can't open HEIC photos yet. Save the photo as JPEG or PNG, then open that file.";
-    let mut app = app_with(Some(Picked::Contents(vec![("IMG_0001.HEIC".into(), heic())])));
+    let services = Services {
+        files: Some(Arc::new(ScriptedFiles::answering(vec![Picked::Contents(vec![("IMG_0001.HEIC".into(), b"photo".to_vec())])]))),
+        import: Some(Box::new(|name, _, _| Err(format!("{name}: {NO_DECODER}")))),
+        ..Default::default()
+    };
+    let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
     pick(&mut app);
     assert_eq!(messages(&app), [format!("Couldn't open IMG_0001.HEIC: {plain}")]);
     assert!(app.session.documents().is_empty());
 
-    let err = photocraft_io::import("IMG_0001.HEIC", &heic()).err().unwrap().to_string();
-    app.place_failed("IMG_0001.HEIC", &err);
+    app.place_failed("IMG_0001.HEIC", NO_DECODER);
     assert_eq!(app.ui.status, format!("Couldn't place IMG_0001.HEIC: {plain}"));
 }
 
